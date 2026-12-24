@@ -116,6 +116,33 @@
         text-align: left;
     }
 
+    /* Große Ansicht: Karte füllt alles, der Text schwebt oben rechts darüber */
+    #santa.float #info {
+        position: absolute;
+        top: 1em;
+        right: 1em;
+        max-width: 45%;
+        box-sizing: border-box;
+        flex-direction: column;
+        gap: .6em;
+        border-radius: .6em;
+        background: rgba(15, 35, 68, .82);
+    }
+
+    #santa.float #info.bottom {
+        top: auto;
+        bottom: 1em;
+    }
+
+    #santa.float #info.left {
+        right: auto;
+        left: 1em;
+    }
+
+    #santa.float #info .home {
+        text-align: left;
+    }
+
     #santa.stack #info {
         flex-direction: column;
         gap: .6em;
@@ -301,9 +328,11 @@
         const width = root.clientWidth, height = Math.max(0, window.innerHeight - root.getBoundingClientRect().top);
         root.style.height = height + 'px';
         root.style.fontSize = Math.max(11, Math.min(24, width / 32, height / 21)) + 'px';
-        root.classList.toggle('side', width > height * 1.9);
+        const float = width >= 900 && height >= 500;
+        root.classList.toggle('float', float);
+        root.classList.toggle('side', !float && width > height * 1.9);
         root.classList.toggle('tiny', height < 230);
-        root.classList.toggle('stack', width < height * .8 || width < 380 && height > 300);
+        root.classList.toggle('stack', !float && (width < height * .8 || width < 380 && height > 300));
     }
 
     function drawMap(santa) {
@@ -440,12 +469,35 @@
         ctx.fill();
     }
 
+    // Schwebendes Textfeld: möglichst oben rechts, aber nie über Schlitten oder Zuhause
+    function placeInfo() {
+        const info = el('info');
+        if (!root.classList.contains('float')) {
+            info.classList.remove('bottom', 'left');
+            return;
+        }
+        const area = root.getBoundingClientRect(), width = info.offsetWidth, height = info.offsetHeight;
+        const gap = parseFloat(getComputedStyle(root).fontSize);
+        const boxes = [el('sleigh'), el('house')].filter(item => !item.hidden).map(item => item.getBoundingClientRect());
+        const free = (bottom, left, margin) => {
+            const x = left ? area.left + gap : area.right - gap - width, y = bottom ? area.bottom - gap - height : area.top + gap;
+            return boxes.every(box => box.right + margin < x || box.left - margin > x + width || box.bottom + margin < y || box.top - margin > y + height);
+        };
+        const isBottom = info.classList.contains('bottom'), isLeft = info.classList.contains('left');
+        // Zurück nach oben rechts erst mit etwas Abstand, sonst springt das Feld hin und her
+        const corners = [[false, false, isBottom || isLeft ? 40 : 4], [isBottom, isLeft, 4], [true, false, 4], [false, true, 4], [true, true, 4]];
+        const [bottom, left] = corners.find(corner => free(...corner)) || corners[0];
+        info.classList.toggle('bottom', bottom);
+        info.classList.toggle('left', left);
+    }
+
     function render() {
         if (!data) return;
         const now = Date.now() / 1000 + clockOffset, santa = locate(now);
         layout();
         writeInfo(now, santa);
         drawMap(santa);
+        placeInfo();
         updateSnow();
     }
 

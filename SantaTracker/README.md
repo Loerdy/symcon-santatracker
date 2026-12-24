@@ -64,7 +64,7 @@ Die Variablen entstehen nur, wenn „Variablen anlegen“ eingeschaltet ist. Sie
 
 ## 7. Visualisierung
 
-Die Kachel passt sich der Größe an. Ab Symcon 9.1 zeigt auch die maximierte Kachel die Karte. Ältere Versionen zeigen dort die Listenansicht von Symcon.
+Die Kachel passt sich der Größe an. In großen Ansichten ab etwa 900 × 500 Pixeln schwebt der Text oben rechts über der Karte. Er weicht in eine andere Ecke aus, solange er dort Schlitten oder Zuhause verdecken würde. Ab Symcon 9.1 zeigt auch die maximierte Kachel die Karte. Ältere Versionen zeigen dort die Listenansicht von Symcon.
 
 ## 8. PHP-Befehle
 
