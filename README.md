@@ -1,0 +1,33 @@
+# Santa Tracker für IP-Symcon
+
+Kachel für die Kachel-Visualisierung (HTML-SDK): zeigt live, wo der Weihnachtsmann gerade ist und wann er bei uns vorbeikommt.
+
+Voraussetzung: IP-Symcon ab 8.1
+
+## Installation
+
+**Über Module Control:** Ordnerinhalt in ein eigenes Git-Repository legen und dessen URL in der Kern-Instanz "Modules" über "+" hinzufügen.
+
+**Lokal:** Den Ordner `symcon-santatracker` in das Verzeichnis `modules` der Symcon-Installation kopieren und den Symcon-Dienst neu starten.
+
+Danach "Instanz hinzufügen" → "SantaTracker".
+
+## Einstellungen
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| Zuhause | Position für Ankunftszeit und Entfernung. Leer = Position der Kern-Instanz "Location". |
+| Ankunftszeit selbst festlegen | Verschiebt die gesamte Route so, dass Santa zur gewählten Uhrzeit da ist. Zeiten vor 12 Uhr gelten für die Nacht zum 25. Dezember. |
+| Variablen anlegen | Optional, standardmäßig aus: Ort, Ankunft, Entfernung (km). Belegt 3 Variablen. |
+
+## Funktionen
+
+- `SANTA_UpdateRoute(int $InstanzID): string` – Route sofort neu laden
+- `SANTA_Refresh(int $InstanzID): void` – Route bei Bedarf laden, Kachel aktualisieren (Timer)
+- `SANTA_UpdateVariables(int $InstanzID): void` – Variablen aktualisieren (Timer)
+
+## Datenquelle
+
+Die Route stammt aus Googles Santa Tracker. Es gibt dafür keine offizielle, dokumentierte Schnittstelle. Die Zeiten in der Datei stammen von 2019 und werden auf das laufende Jahr gelegt. Ist die Datei nicht erreichbar, verwendet das Modul die zuletzt geladene oder die mitgelieferte Route (`libs/route.json`, englische Ortsnamen). Vor einer Veröffentlichung im Module Store die Nutzungsrechte an den Routendaten klären.
+
+Kartenumrisse: Natural Earth (gemeinfrei).

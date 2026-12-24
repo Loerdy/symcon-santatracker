@@ -1,0 +1,42 @@
+{
+    "elements": [
+        {
+            "type": "SelectLocation",
+            "name": "Location",
+            "caption": "Home"
+        },
+        {
+            "type": "Label",
+            "caption": "If no position is selected, the position of the Location core instance is used."
+        },
+        {
+            "type": "CheckBox",
+            "name": "UseCustomArrival",
+            "caption": "Set arrival time myself (shifts the whole route)"
+        },
+        {
+            "type": "SelectTime",
+            "name": "CustomArrival",
+            "caption": "Arrival at home on Christmas Eve"
+        },
+        {
+            "type": "CheckBox",
+            "name": "CreateVariables",
+            "caption": "Create variables (location, arrival, distance)"
+        }
+    ],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Update route now",
+            "onClick": "echo SANTA_UpdateRoute($id);"
+        }
+    ],
+    "status": [
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "No home position available. Please select one."
+        }
+    ]
+}

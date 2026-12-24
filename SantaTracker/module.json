@@ -1,0 +1,15 @@
+{
+    "id": "{8D0A9C84-16A6-4808-0940-3BCBFAEC945D}",
+    "name": "SantaTracker",
+    "type": 3,
+    "vendor": "",
+    "aliases": [
+        "Santa Tracker",
+        "Weihnachtsmann"
+    ],
+    "url": "",
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "SANTA"
+}

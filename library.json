@@ -1,0 +1,12 @@
+{
+    "id": "{4394B311-F9D0-3EB1-338F-4472EA995D1E}",
+    "author": "Loerdy",
+    "name": "Santa Tracker",
+    "url": "https://github.com/Loerdy/symcon-santatracker",
+    "compatibility": {
+        "version": "8.1"
+    },
+    "version": "1.0",
+    "build": 0,
+    "date": 0
+}

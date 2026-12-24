@@ -1,0 +1,34 @@
+{
+    "translations": {
+        "de": {
+            "Home": "Zuhause",
+            "If no position is selected, the position of the Location core instance is used.": "Ist keine Position gewählt, wird die Position der Kern-Instanz \"Location\" verwendet.",
+            "Set arrival time myself (shifts the whole route)": "Ankunftszeit selbst festlegen (verschiebt die gesamte Route)",
+            "Arrival at home on Christmas Eve": "Ankunft bei uns an Heiligabend",
+            "Create variables (location, arrival, distance)": "Variablen anlegen (Ort, Ankunft, Entfernung)",
+            "Update route now": "Route jetzt aktualisieren",
+            "No home position available. Please select one.": "Keine Position für Zuhause vorhanden. Bitte auswählen.",
+            "Route updated.": "Route aktualisiert.",
+            "Route could not be loaded. The stored route is used.": "Route konnte nicht geladen werden. Die gespeicherte Route wird verwendet.",
+            "Location": "Ort",
+            "Arrival": "Ankunft",
+            "Distance (km)": "Entfernung (km)",
+            "North Pole": "Nordpol",
+            "Santa is in": "Santa ist gerade in",
+            "On the way to": "Unterwegs nach",
+            "Santa takes off in": "Santa startet in",
+            "Santa is back at the": "Santa ist zurück am",
+            "At our home around": "Bei uns gegen",
+            "in": "in",
+            "Santa is here!": "Santa ist da!",
+            "He has already been here": "Er war schon da",
+            "km away": "km entfernt",
+            "presents delivered": "Geschenke verteilt",
+            "days": "Tagen",
+            "day": "Tag",
+            "h": "Std.",
+            "min": "Min.",
+            "less than 1 min": "weniger als 1 Min."
+        }
+    }
+}
