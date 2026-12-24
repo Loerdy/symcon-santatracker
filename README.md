@@ -1,5 +1,7 @@
 # Santa Tracker für Symcon
 
+[English documentation](SantaTracker/README_EN.md)
+
 Live-Kachel für die Kachel-Visualisierung: Sie zeigt an Heiligabend, wo der Weihnachtsmann gerade ist und wann er bei euch vorbeikommt.
 
 ![Kachel mit Weltkarte, Schlitten und Ankunftszeit](imgs/kachel.png)

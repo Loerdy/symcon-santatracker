@@ -1,5 +1,7 @@
 # SantaTracker
 
+Deutsch | [English](README_EN.md)
+
 Zeigt in einer Kachel, wo der Weihnachtsmann gerade ist und wann er bei euch vorbeikommt.
 
 ## Inhalt
