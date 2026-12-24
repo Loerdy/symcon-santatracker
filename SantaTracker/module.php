@@ -7,6 +7,9 @@ class SantaTracker extends IPSModuleStrict
     private const ROUTE_URL = 'https://firebasestorage.googleapis.com/v0/b/santa-tracker-firebase.appspot.com/o/route%%2Fsanta_%s.json?alt=media&2018b';
     private const LOCATION_CONTROL = '{45E97A63-F870-408A-B259-2933F7EABF74}';
     private const STATUS_NO_HOME = 201;
+    private const ARRIVAL_ROUTE = 0;
+    private const ARRIVAL_DUSK = 1;
+    private const ARRIVAL_CUSTOM = 2;
     private const REFRESH_INTERVAL = 6 * 60 * 60 * 1000;
     private const RETRY_INTERVAL = 30 * 60 * 1000;
 
@@ -25,8 +28,9 @@ class SantaTracker extends IPSModuleStrict
 
         $this->RegisterPropertyBoolean('UseSystemLocation', true);
         $this->RegisterPropertyString('Location', '{"latitude":0,"longitude":0}');
-        $this->RegisterPropertyBoolean('UseCustomArrival', false);
+        $this->RegisterPropertyInteger('ArrivalMode', self::ARRIVAL_ROUTE);
         $this->RegisterPropertyString('CustomArrival', '{"hour":18,"minute":0,"second":0}');
+        $this->RegisterPropertyBoolean('ShowSnow', false);
         $this->RegisterPropertyBoolean('CreateVariables', false);
 
         $this->RegisterAttributeString('Route', '');
@@ -35,7 +39,8 @@ class SantaTracker extends IPSModuleStrict
         $this->RegisterTimer('Refresh', 0, 'SANTA_Refresh($_IPS[\'TARGET\']);');
         $this->RegisterTimer('Variables', 0, 'SANTA_UpdateVariables($_IPS[\'TARGET\']);');
 
-        $this->SetVisualizationType(1);
+        // Typ 2 zeigt die Karte auch in der maximierten Kachel, gibt es aber erst ab Symcon 9.1
+        $this->SetVisualizationType(version_compare(IPS_GetKernelVersion(), '9.1', '>=') ? 2 : 1);
     }
 
     public function Migrate(string $JSONData): string
@@ -43,13 +48,22 @@ class SantaTracker extends IPSModuleStrict
         //Never delete this line!
         parent::Migrate($JSONData);
 
-        // Bis 1.0 hatte eine gewählte Position immer Vorrang vor der Location-Instanz
         $data = json_decode($JSONData);
-        if (!isset($data->configuration->Location) || isset($data->configuration->UseSystemLocation)) {
-            return '';
+        $changed = false;
+        // Bis 1.0 hatte eine gewählte Position immer Vorrang vor der Location-Instanz
+        if (isset($data->configuration->Location) && !isset($data->configuration->UseSystemLocation)) {
+            $data->configuration->UseSystemLocation = !self::IsValidLocation(json_decode($data->configuration->Location, true));
+            $changed = true;
         }
-        $data->configuration->UseSystemLocation = !self::IsValidLocation(json_decode($data->configuration->Location, true));
-        return json_encode($data, JSON_THROW_ON_ERROR);
+        // Bis 1.1 gab es statt der Auswahl nur einen Schalter für die eigene Ankunftszeit
+        if (isset($data->configuration->UseCustomArrival)) {
+            if (!isset($data->configuration->ArrivalMode)) {
+                $data->configuration->ArrivalMode = $data->configuration->UseCustomArrival ? self::ARRIVAL_CUSTOM : self::ARRIVAL_ROUTE;
+            }
+            unset($data->configuration->UseCustomArrival);
+            $changed = true;
+        }
+        return $changed ? json_encode($data, JSON_THROW_ON_ERROR) : '';
     }
 
     public function GetConfigurationForm(): string
@@ -58,6 +72,8 @@ class SantaTracker extends IPSModuleStrict
         foreach ($form['elements'] as &$element) {
             if (($element['name'] ?? '') === 'Location') {
                 $element['visible'] = !$this->ReadPropertyBoolean('UseSystemLocation');
+            } elseif (($element['name'] ?? '') === 'CustomArrival') {
+                $element['visible'] = $this->ReadPropertyInteger('ArrivalMode') === self::ARRIVAL_CUSTOM;
             }
         }
         unset($element);
@@ -66,11 +82,17 @@ class SantaTracker extends IPSModuleStrict
 
     public function RequestAction(string $Ident, mixed $Value): void
     {
-        if ($Ident !== 'UseSystemLocation') {
-            throw new Exception('Invalid Ident');
-        }
         // Nur das Formular anpassen, gespeichert wird erst beim Übernehmen
-        $this->UpdateFormField('Location', 'visible', !$Value);
+        switch ($Ident) {
+            case 'UseSystemLocation':
+                $this->UpdateFormField('Location', 'visible', !$Value);
+                break;
+            case 'ArrivalMode':
+                $this->UpdateFormField('CustomArrival', 'visible', $Value === self::ARRIVAL_CUSTOM);
+                break;
+            default:
+                throw new Exception('Invalid Ident');
+        }
     }
 
     public function ApplyChanges(): void
@@ -184,7 +206,8 @@ class SantaTracker extends IPSModuleStrict
             'start'    => $schedule['start'],
             'end'      => $schedule['end'],
             'stops'    => $schedule['stops'],
-            'home'     => $schedule['home']
+            'home'     => $schedule['home'],
+            'snow'     => $this->ReadPropertyBoolean('ShowSnow')
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
     }
 
@@ -208,11 +231,8 @@ class SantaTracker extends IPSModuleStrict
         $home = $this->GetHome();
         if ($home !== null) {
             $eta = $start + self::FindArrival($route['stops'], $home['latitude'], $home['longitude']);
-            if ($this->ReadPropertyBoolean('UseCustomArrival')) {
-                $time = json_decode($this->ReadPropertyString('CustomArrival'), true);
-                // Zeiten vor 12 Uhr meinen die Nacht zum 25. Dezember
-                $day = $time['hour'] < 12 ? 25 : 24;
-                $wanted = mktime($time['hour'], $time['minute'], $time['second'], 12, $day, $year);
+            $wanted = $this->GetWantedArrival($year, $home['latitude'], $home['longitude']);
+            if ($wanted !== null) {
                 $start += $wanted - $eta;
                 $eta = $wanted;
             }
@@ -225,6 +245,25 @@ class SantaTracker extends IPSModuleStrict
             'stops' => $route['stops'],
             'home'  => $home
         ];
+    }
+
+    /** Gewünschte Ankunftszeit; null, wenn die Zeit der Route gilt. */
+    private function GetWantedArrival(int $Year, float $Latitude, float $Longitude): ?int
+    {
+        switch ($this->ReadPropertyInteger('ArrivalMode')) {
+            case self::ARRIVAL_DUSK:
+                // Ende der nautischen Dämmerung: Die Sonne steht 12 Grad unter dem Horizont
+                $dusk = date_sun_info(mktime(12, 0, 0, 12, 24, $Year), $Latitude, $Longitude)['nautical_twilight_end'];
+                // true/false: Die Sonne erreicht diesen Stand an dem Tag nicht (Polargebiete)
+                return is_int($dusk) ? $dusk : null;
+            case self::ARRIVAL_CUSTOM:
+                $time = json_decode($this->ReadPropertyString('CustomArrival'), true);
+                // Zeiten vor 12 Uhr meinen die Nacht zum 25. Dezember
+                $day = $time['hour'] < 12 ? 25 : 24;
+                return mktime($time['hour'], $time['minute'], $time['second'], 12, $day, $Year);
+            default:
+                return null;
+        }
     }
 
     private function GetPosition(array $Schedule, int $Now): array

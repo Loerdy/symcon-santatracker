@@ -18,8 +18,13 @@ Danach "Instanz hinzufügen" → "SantaTracker".
 | --- | --- |
 | Standort der Kern-Instanz "Location" verwenden | Standardmäßig an: Zuhause ist der in "Location" eingetragene Standort. Änderungen dort werden sofort übernommen. |
 | Zuhause | Eigene Position für Ankunftszeit und Entfernung. Nur sichtbar, wenn der Standort aus "Location" nicht verwendet wird. |
-| Ankunftszeit selbst festlegen | Verschiebt die gesamte Route so, dass Santa zur gewählten Uhrzeit da ist. Zeiten vor 12 Uhr gelten für die Nacht zum 25. Dezember. |
+| Ankunftszeit | "Laut Route von Google", "Bei Dunkelheit" (Ende der nautischen Dämmerung am 24. Dezember, aus dem Standort berechnet) oder "Eigene Uhrzeit". Die letzten beiden verschieben die gesamte Route. Bei eigenen Uhrzeiten gelten Zeiten vor 12 Uhr für die Nacht zum 25. Dezember. |
+| Schnee auf der Kachel rieseln lassen | Optional, standardmäßig aus. Entfällt auf Geräten, auf denen Animationen reduziert sind. |
 | Variablen anlegen | Optional, standardmäßig aus: Ort, Ankunft, Entfernung (km). Belegt 3 Variablen. |
+
+## Maximierte Kachel
+
+Ab Symcon 9.1 zeigt auch die maximierte Kachel die Karte. Ältere Versionen zeigen dort immer die Listenansicht von Symcon.
 
 ## Funktionen
 

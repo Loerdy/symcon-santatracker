@@ -57,10 +57,20 @@
         justify-content: space-between;
         gap: 1em;
         padding: .7em 1em .8em;
-        background: #0f2344;
+        background: #9b1c1c;
+    }
+
+    #snow {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
     }
 
     #info > div {
+        /* Text bleibt vor dem Schnee lesbar */
+        position: relative;
+        z-index: 2;
         min-width: 0;
     }
 
@@ -81,7 +91,7 @@
     }
 
     #info .small {
-        color: #b9c6dc;
+        color: #fbe3dd;
         font-variant-numeric: tabular-nums;
     }
 
@@ -173,6 +183,7 @@
             <div class="small" id="homeDetail"></div>
         </div>
     </div>
+    <canvas id="snow" hidden></canvas>
 </div>
 <script>
     // Umrisse der Kontinente: Natural Earth (gemeinfrei), Zehntelgrad, y nach unten
@@ -373,12 +384,63 @@
         }
     }
 
+    const snow = el('snow'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let flakes = [], snowFrame = 0, snowTime = 0;
+
+    function updateSnow() {
+        const active = Boolean(data.snow) && !calm.matches;
+        snow.hidden = !active;
+        if (active && !snowFrame) {
+            snowTime = 0;
+            snowFrame = requestAnimationFrame(drawSnow);
+        } else if (!active && snowFrame) {
+            cancelAnimationFrame(snowFrame);
+            snowFrame = 0;
+        }
+    }
+
+    function drawSnow(time) {
+        snowFrame = requestAnimationFrame(drawSnow);
+        // Rund 30 Bilder pro Sekunde genügen und schonen Wandpanels
+        if (snowTime && time - snowTime < 30) return;
+        const step = snowTime ? Math.min(.1, (time - snowTime) / 1000) : 0;
+        snowTime = time;
+        const width = root.clientWidth, height = root.clientHeight, ratio = window.devicePixelRatio || 1;
+        if (snow.width !== Math.round(width * ratio) || snow.height !== Math.round(height * ratio)) {
+            snow.width = Math.round(width * ratio);
+            snow.height = Math.round(height * ratio);
+            snow.style.width = width + 'px';
+            snow.style.height = height + 'px';
+        }
+        const count = Math.max(20, Math.min(140, Math.round(width * height / 5000)));
+        // Positionen als Anteil der Kachel, damit sie jede Größenänderung überstehen
+        while (flakes.length < count) flakes.push({ x: Math.random(), y: Math.random(), size: 1 + Math.random() * 2, phase: Math.random() * 7 });
+        flakes.length = count;
+        const ctx = snow.getContext('2d');
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = 'rgba(255,255,255,.75)';
+        ctx.beginPath();
+        for (const flake of flakes) {
+            flake.y += step * (12 + flake.size * 12) / Math.max(1, height);
+            if (flake.y > 1.02) {
+                flake.y = -.02;
+                flake.x = Math.random();
+            }
+            const x = flake.x * width + Math.sin(time / 1400 + flake.phase) * 8, y = flake.y * height;
+            ctx.moveTo(x + flake.size, y);
+            ctx.arc(x, y, flake.size, 0, 7);
+        }
+        ctx.fill();
+    }
+
     function render() {
         if (!data) return;
         const now = Date.now() / 1000 + clockOffset, santa = locate(now);
         layout();
         writeInfo(now, santa);
         drawMap(santa);
+        updateSnow();
     }
 
     handleMessage("%PAYLOAD%");

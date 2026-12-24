@@ -12,14 +12,25 @@
             "caption": "Home"
         },
         {
-            "type": "CheckBox",
-            "name": "UseCustomArrival",
-            "caption": "Set arrival time myself (shifts the whole route)"
+            "type": "Select",
+            "name": "ArrivalMode",
+            "caption": "Arrival time",
+            "options": [
+                { "caption": "According to Google's route", "value": 0 },
+                { "caption": "At nightfall (shifts the whole route)", "value": 1 },
+                { "caption": "Own time (shifts the whole route)", "value": 2 }
+            ],
+            "onChange": "IPS_RequestAction($id, 'ArrivalMode', $ArrivalMode);"
         },
         {
             "type": "SelectTime",
             "name": "CustomArrival",
             "caption": "Arrival at home on Christmas Eve"
+        },
+        {
+            "type": "CheckBox",
+            "name": "ShowSnow",
+            "caption": "Let it snow on the tile"
         },
         {
             "type": "CheckBox",
