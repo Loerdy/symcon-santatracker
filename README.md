@@ -22,7 +22,7 @@ Live-Kachel für die Kachel-Visualisierung: Sie zeigt an Heiligabend, wo der Wei
 
 - Symcon ab Version 8.1 mit Kachel-Visualisierung
 - Ab Symcon 9.1 zeigt auch die maximierte Kachel die Karte. Ältere Versionen zeigen dort die Listenansicht.
-- Internetzugriff ist nicht zwingend nötig, eine Ersatzroute liegt bei.
+- Internetzugriff ist nicht nötig.
 
 ## Schnellstart
 
@@ -34,11 +34,15 @@ Live-Kachel für die Kachel-Visualisierung: Sie zeigt an Heiligabend, wo der Wei
 
 ## Datenquellen
 
-- **Route:** Die Route stammt aus Googles Santa Tracker. Das Modul lädt sie als Datei von einem Google-Server. Euer Standort wird dabei nicht übertragen. Die Zeiten stammen von 2019 und werden auf das laufende Jahr gelegt.
-- **Kartenumrisse:** Natural Earth (gemeinfrei)
+- **Route:** Eigene, für dieses Modul erstellte Route mit 400 Orten in 173 Ländern und Gebieten. Sie führt von Ost nach West, sodass der Weihnachtsmann überall am späten Abend ankommt. Die Geschenkezahlen sind ausgedacht.
+- **Orte und Kartenumrisse:** [Natural Earth](https://www.naturalearthdata.com) (gemeinfrei)
 
-Dieses Projekt steht in keiner Verbindung zu Google.
+Das Modul lädt nichts aus dem Internet und überträgt keine Daten.
 
 ## Fehler und Wünsche
 
 Bitte als [Issue auf GitHub](https://github.com/Loerdy/symcon-santatracker/issues) melden, am besten mit Symcon-Version und Screenshot.
+
+## Lizenz
+
+[MIT](LICENSE)

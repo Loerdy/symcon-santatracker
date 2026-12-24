@@ -17,7 +17,7 @@
             "caption": "Arrival time",
             "options": [
                 {
-                    "caption": "According to Google's route",
+                    "caption": "According to the route",
                     "value": 0
                 },
                 {
@@ -47,13 +47,7 @@
             "caption": "Create variables (location, arrival, distance)"
         }
     ],
-    "actions": [
-        {
-            "type": "Button",
-            "caption": "Update route now",
-            "onClick": "echo SANTA_UpdateRoute($id);"
-        }
-    ],
+    "actions": [],
     "status": [
         {
             "code": 201,

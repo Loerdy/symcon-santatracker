@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 class SantaTracker extends IPSModuleStrict
 {
-    private const ROUTE_URL = 'https://firebasestorage.googleapis.com/v0/b/santa-tracker-firebase.appspot.com/o/route%%2Fsanta_%s.json?alt=media&2018b';
     private const LOCATION_CONTROL = '{45E97A63-F870-408A-B259-2933F7EABF74}';
     private const STATUS_NO_HOME = 201;
     private const ARRIVAL_ROUTE = 0;
     private const ARRIVAL_DUSK = 1;
     private const ARRIVAL_CUSTOM = 2;
     private const REFRESH_INTERVAL = 6 * 60 * 60 * 1000;
-    private const RETRY_INTERVAL = 30 * 60 * 1000;
 
     // Positionen in einem Eintrag der Route
     private const ARRIVAL = 0;
@@ -32,9 +30,6 @@ class SantaTracker extends IPSModuleStrict
         $this->RegisterPropertyString('CustomArrival', '{"hour":18,"minute":0,"second":0}');
         $this->RegisterPropertyBoolean('ShowSnow', false);
         $this->RegisterPropertyBoolean('CreateVariables', false);
-
-        $this->RegisterAttributeString('Route', '');
-        $this->RegisterAttributeInteger('RouteLoaded', 0);
 
         $this->RegisterTimer('Refresh', 0, 'SANTA_Refresh($_IPS[\'TARGET\']);');
         $this->RegisterTimer('Variables', 0, 'SANTA_UpdateVariables($_IPS[\'TARGET\']);');
@@ -116,8 +111,7 @@ class SantaTracker extends IPSModuleStrict
         }
 
         $this->SetTimerInterval('Variables', $keep ? 60 * 1000 : 0);
-        // Download im Timer, damit das Übernehmen nicht auf das Internet wartet
-        $this->SetTimerInterval('Refresh', 1000);
+        $this->SetTimerInterval('Refresh', self::REFRESH_INTERVAL);
         $this->UpdateHome();
     }
 
@@ -137,26 +131,11 @@ class SantaTracker extends IPSModuleStrict
         return str_replace('"%PAYLOAD%"', $this->GetPayload(time()), $html);
     }
 
-    /** Timer: lädt die Route bei Bedarf neu und aktualisiert die Kachel. */
+    /** Timer: hält Kachel und Variablen aktuell, z. B. nach dem Jahreswechsel. */
     public function Refresh(): void
     {
-        $maxAge = date('n') === '12' ? 20 * 3600 : 30 * 86400;
-        $interval = self::REFRESH_INTERVAL;
-        if (time() - $this->ReadAttributeInteger('RouteLoaded') > $maxAge && !$this->LoadRoute()) {
-            $interval = self::RETRY_INTERVAL;
-        }
-        $this->SetTimerInterval('Refresh', $interval);
         $this->UpdateVariables();
         $this->PushTile();
-    }
-
-    /** Lädt die Route sofort neu und liefert eine Meldung für das Konfigurationsformular. */
-    public function UpdateRoute(): string
-    {
-        $success = $this->LoadRoute();
-        $this->UpdateVariables();
-        $this->PushTile();
-        return $this->Translate($success ? 'Route updated.' : 'Route could not be loaded. The stored route is used.');
     }
 
     public function UpdateVariables(): void
@@ -212,21 +191,15 @@ class SantaTracker extends IPSModuleStrict
     }
 
     /**
-     * Legt die gespeicherte Route auf den 24. Dezember des laufenden Jahres.
+     * Legt die Route auf den 24. Dezember des laufenden Jahres.
      * Die Zeiten der Stopps sind Sekunden relativ zu "start".
      */
     private function GetSchedule(int $Now): array
     {
         $route = $this->GetRoute();
         $year = (int) date('Y', $Now);
-        $start = gmmktime(
-            (int) gmdate('H', $route['start']),
-            (int) gmdate('i', $route['start']),
-            (int) gmdate('s', $route['start']),
-            12,
-            24,
-            $year
-        );
+        // "start" sind Sekunden seit Mitternacht (UTC)
+        $start = gmmktime(0, 0, $route['start'], 12, 24, $year);
 
         $home = $this->GetHome();
         if ($home !== null) {
@@ -370,77 +343,16 @@ class SantaTracker extends IPSModuleStrict
             && ($Location['latitude'] != 0 || $Location['longitude'] != 0);
     }
 
+    /** Lädt die mitgelieferte Route mit den Ortsnamen in der Sprache des Systems. */
     private function GetRoute(): array
     {
-        $route = json_decode($this->ReadAttributeString('Route'), true);
-        if (!is_array($route)) {
-            // Mitgelieferte Route, solange noch kein Download gelungen ist
-            $route = json_decode(file_get_contents(__DIR__ . '/libs/route.json'), true);
-        }
+        $route = json_decode(file_get_contents(__DIR__ . '/libs/route.json'), true);
+        // In der Datei: Ankunft, Abflug, Breite, Länge, Ort und Land (en), Ort und Land (de), Geschenke
+        $name = str_starts_with(strtolower(IPS_GetSystemLanguage()), 'de') ? 6 : 4;
+        $route['stops'] = array_map(
+            fn (array $stop): array => [$stop[0], $stop[1], $stop[2], $stop[3], $stop[$name], $stop[$name + 1], $stop[8]],
+            $route['stops']
+        );
         return $route;
-    }
-
-    private function LoadRoute(): bool
-    {
-        $language = str_starts_with(strtolower(IPS_GetSystemLanguage()), 'de') ? 'de' : 'en';
-        $url = sprintf(self::ROUTE_URL, $language);
-        $curl = curl_init($url);
-        curl_setopt_array($curl, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_FAILONERROR    => true,
-            CURLOPT_ENCODING       => '',
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT        => 20
-        ]);
-        $body = curl_exec($curl);
-        $error = curl_error($curl);
-
-        $route = is_string($body) ? self::ParseRoute($body) : null;
-        if ($route === null) {
-            $this->SendDebug('LoadRoute', $error !== '' ? $error : 'Unexpected data', 0);
-            return false;
-        }
-        $this->WriteAttributeString('Route', json_encode($route, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
-        $this->WriteAttributeInteger('RouteLoaded', time());
-        $this->SendDebug('LoadRoute', count($route['stops']) . ' stops', 0);
-        return true;
-    }
-
-    /** Reduziert Googles Datei auf das Nötige; null, wenn das Format nicht passt. */
-    private static function ParseRoute(string $Json): ?array
-    {
-        $destinations = json_decode($Json, true)['destinations'] ?? null;
-        if (!is_array($destinations) || count($destinations) < 10) {
-            return null;
-        }
-        foreach ($destinations as $destination) {
-            if (!isset($destination['arrival'], $destination['departure'], $destination['city'], $destination['region'], $destination['presentsDelivered'], $destination['location']['lat'], $destination['location']['lng'])) {
-                return null;
-            }
-        }
-        $start = intdiv((int) $destinations[0]['departure'], 1000);
-        $landing = array_pop($destinations);
-        $stops = [];
-        $previous = 0;
-        foreach ($destinations as $destination) {
-            $arrival = max(0, intdiv((int) $destination['arrival'], 1000) - $start);
-            $departure = intdiv((int) $destination['departure'], 1000) - $start;
-            if ($arrival < $previous || $departure < $arrival) {
-                return null;
-            }
-            $previous = $departure;
-            $stops[] = [
-                $arrival,
-                $departure,
-                round((float) $destination['location']['lat'], 4),
-                round((float) $destination['location']['lng'], 4),
-                (string) $destination['city'],
-                (string) $destination['region'],
-                (int) $destination['presentsDelivered']
-            ];
-        }
-        $end = intdiv((int) $landing['arrival'], 1000) - $start;
-        return $end > $previous ? ['start' => $start, 'end' => $end, 'stops' => $stops] : null;
     }
 }

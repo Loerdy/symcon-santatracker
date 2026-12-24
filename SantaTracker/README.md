@@ -19,7 +19,7 @@ Zeigt in einer Kachel, wo der Weihnachtsmann gerade ist und wann er bei euch vor
 - Berechnet die Position des Weihnachtsmanns jede Sekunde direkt in der Kachel
 - Berechnet Ankunftszeit und Entfernung für euer Zuhause
 - Verschiebt auf Wunsch die gesamte Route, sodass er bei Dunkelheit oder zu einer festen Uhrzeit bei euch ist
-- Lädt die Route regelmäßig neu und verwendet ohne Internet die gespeicherte oder die mitgelieferte Route
+- Bringt eine eigene Route mit 400 Orten mit und kommt ohne Internet aus
 - Legt auf Wunsch Variablen an, z. B. für eigene Abläufe an Heiligabend
 
 ## 2. Voraussetzungen
@@ -41,18 +41,16 @@ In Module Control über „+“ die Adresse `https://github.com/Loerdy/symcon-sa
 | --- | --- | --- |
 | Standort der Kern-Instanz "Location" verwenden | an | Zuhause ist der in „Location“ eingetragene Standort. Änderungen dort werden sofort übernommen. |
 | Zuhause | leer | Eigene Position. Nur sichtbar, wenn der Standort aus „Location“ nicht verwendet wird. |
-| Ankunftszeit | Laut Route von Google | Siehe nächste Tabelle |
+| Ankunftszeit | Laut Route | Siehe nächste Tabelle |
 | Ankunft bei uns an Heiligabend | 18:00 Uhr | Wunschzeit. Nur sichtbar bei „Eigene Uhrzeit“. Zeiten vor 12 Uhr gelten für die Nacht zum 25. Dezember. |
 | Schnee auf der Kachel rieseln lassen | aus | Schneefall über der Kachel. Entfällt auf Geräten, auf denen Animationen reduziert sind. |
 | Variablen anlegen | aus | Legt drei Variablen an, siehe [Statusvariablen](#6-statusvariablen). |
 
 | Ankunftszeit | Bedeutung |
 | --- | --- |
-| Laut Route von Google | Zeitpunkt, an dem die Route eurem Zuhause am nächsten kommt. In Deutschland ist das meist um Mitternacht. |
+| Laut Route | Zeitpunkt, an dem die Route eurem Zuhause am nächsten kommt. In Deutschland ist das ungefähr zwischen 22 und 23:15 Uhr. |
 | Bei Dunkelheit | Ende der nautischen Dämmerung am 24. Dezember, berechnet aus eurem Standort. In Berlin ist das z. B. 17:21 Uhr. Die gesamte Route verschiebt sich entsprechend. |
 | Eigene Uhrzeit | Die gesamte Route verschiebt sich so, dass die Wunschzeit passt. |
-
-Die Schaltfläche **Route jetzt aktualisieren** lädt die Route sofort neu.
 
 ## 6. Statusvariablen
 
@@ -70,17 +68,14 @@ Die Kachel passt sich der Größe an. Ab Symcon 9.1 zeigt auch die maximierte Ka
 
 ## 8. PHP-Befehle
 
-`string SANTA_UpdateRoute(int $InstanzID)`
-Lädt die Route sofort neu und liefert eine Meldung zurück.
-
 `void SANTA_Refresh(int $InstanzID)`
-Lädt die Route nur, wenn sie veraltet ist, und aktualisiert Kachel und Variablen. Wird auch vom Timer verwendet.
+Aktualisiert Kachel und Variablen. Wird auch vom Timer verwendet.
 
 `void SANTA_UpdateVariables(int $InstanzID)`
 Aktualisiert die Statusvariablen, sofern sie angelegt sind. Wird auch vom Timer verwendet.
 
 ```php
-echo SANTA_UpdateRoute(12345);
+SANTA_Refresh(12345);
 ```
 
 ## 9. Fehlerbehebung
@@ -88,7 +83,5 @@ echo SANTA_UpdateRoute(12345);
 | Problem | Lösung |
 | --- | --- |
 | „Keine Position für Zuhause vorhanden“ | In der Kern-Instanz „Location“ einen Standort eintragen oder in der Instanz eine eigene Position wählen. |
-| „Route konnte nicht geladen werden“ | Internetzugriff des Symcon-Servers prüfen. Die Kachel läuft mit der gespeicherten Route weiter. Details stehen im Debug der Instanz. |
-| Orte erscheinen auf Englisch | Die mitgelieferte Ersatzroute ist englisch. Mit „Route jetzt aktualisieren“ die deutsche Route laden. |
 | Es schneit nicht | Prüfen, ob am Anzeigegerät Animationen reduziert sind. |
 | Die maximierte Kachel zeigt nur eine Liste | Die Karte erscheint dort erst ab Symcon 9.1. |
