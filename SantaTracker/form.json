@@ -16,9 +16,18 @@
             "name": "ArrivalMode",
             "caption": "Arrival time",
             "options": [
-                { "caption": "According to Google's route", "value": 0 },
-                { "caption": "At nightfall (shifts the whole route)", "value": 1 },
-                { "caption": "Own time (shifts the whole route)", "value": 2 }
+                {
+                    "caption": "According to Google's route",
+                    "value": 0
+                },
+                {
+                    "caption": "At nightfall (shifts the whole route)",
+                    "value": 1
+                },
+                {
+                    "caption": "Own time (shifts the whole route)",
+                    "value": 2
+                }
             ],
             "onChange": "IPS_RequestAction($id, 'ArrivalMode', $ArrivalMode);"
         },

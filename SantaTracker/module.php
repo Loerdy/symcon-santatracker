@@ -349,6 +349,7 @@ class SantaTracker extends IPSModuleStrict
         if (!$this->ReadPropertyBoolean('UseSystemLocation')) {
             $location = json_decode($this->ReadPropertyString('Location'), true);
         } else {
+            // Die Location-Instanz wird nur gelesen, nie verändert. Der Benutzer steuert das mit "UseSystemLocation".
             $location = null;
             foreach (IPS_GetInstanceListByModuleID(self::LOCATION_CONTROL) as $id) {
                 $configuration = json_decode(IPS_GetConfiguration($id), true);

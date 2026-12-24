@@ -1,39 +1,44 @@
-# Santa Tracker für IP-Symcon
+# Santa Tracker für Symcon
 
-Kachel für die Kachel-Visualisierung (HTML-SDK): zeigt live, wo der Weihnachtsmann gerade ist und wann er bei uns vorbeikommt.
+Live-Kachel für die Kachel-Visualisierung: Sie zeigt an Heiligabend, wo der Weihnachtsmann gerade ist und wann er bei euch vorbeikommt.
 
-Voraussetzung: IP-Symcon ab 8.1
+![Kachel mit Weltkarte, Schlitten und Ankunftszeit](imgs/kachel.png)
 
-## Installation
+*Vorschau aus dem Browser. Titel und Abstände können in der Visualisierung etwas anders aussehen.*
 
-**Über Module Control:** Ordnerinhalt in ein eigenes Git-Repository legen und dessen URL in der Kern-Instanz "Modules" über "+" hinzufügen.
+- Weltkarte mit Schlitten, besuchten Orten und eurem Zuhause
+- Aktueller Ort, Entfernung und verteilte Geschenke
+- Ankunftszeit laut Route, bei Dunkelheit oder zu eurer Wunschzeit
+- Außerhalb des Flugs ein Countdown bis zum Start
+- Auf Wunsch rieselnder Schnee
 
-**Lokal:** Den Ordner `symcon-santatracker` in das Verzeichnis `modules` der Symcon-Installation kopieren und den Symcon-Dienst neu starten.
+## Module
 
-Danach "Instanz hinzufügen" → "SantaTracker".
-
-## Einstellungen
-
-| Einstellung | Bedeutung |
+| Modul | Beschreibung |
 | --- | --- |
-| Standort der Kern-Instanz "Location" verwenden | Standardmäßig an: Zuhause ist der in "Location" eingetragene Standort. Änderungen dort werden sofort übernommen. |
-| Zuhause | Eigene Position für Ankunftszeit und Entfernung. Nur sichtbar, wenn der Standort aus "Location" nicht verwendet wird. |
-| Ankunftszeit | "Laut Route von Google", "Bei Dunkelheit" (Ende der nautischen Dämmerung am 24. Dezember, aus dem Standort berechnet) oder "Eigene Uhrzeit". Die letzten beiden verschieben die gesamte Route. Bei eigenen Uhrzeiten gelten Zeiten vor 12 Uhr für die Nacht zum 25. Dezember. |
-| Schnee auf der Kachel rieseln lassen | Optional, standardmäßig aus. Entfällt auf Geräten, auf denen Animationen reduziert sind. |
-| Variablen anlegen | Optional, standardmäßig aus: Ort, Ankunft, Entfernung (km). Belegt 3 Variablen. |
+| [SantaTracker](SantaTracker/README.md) | Kachel mit Karte, Position und Ankunftszeit. Hier stehen auch alle Einstellungen und PHP-Befehle. |
 
-## Maximierte Kachel
+## Voraussetzungen
 
-Ab Symcon 9.1 zeigt auch die maximierte Kachel die Karte. Ältere Versionen zeigen dort immer die Listenansicht von Symcon.
+- Symcon ab Version 8.1 mit Kachel-Visualisierung
+- Ab Symcon 9.1 zeigt auch die maximierte Kachel die Karte. Ältere Versionen zeigen dort die Listenansicht.
+- Internetzugriff ist nicht zwingend nötig, eine Ersatzroute liegt bei.
 
-## Funktionen
+## Schnellstart
 
-- `SANTA_UpdateRoute(int $InstanzID): string` – Route sofort neu laden
-- `SANTA_Refresh(int $InstanzID): void` – Route bei Bedarf laden, Kachel aktualisieren (Timer)
-- `SANTA_UpdateVariables(int $InstanzID): void` – Variablen aktualisieren (Timer)
+1. In der Kern-Instanz „Modules“ (Module Control) über „+“ diese Adresse hinzufügen:
+   `https://github.com/Loerdy/symcon-santatracker`
+2. Über „Instanz hinzufügen“ eine Instanz „SantaTracker“ anlegen.
+3. Prüfen, ob in der Kern-Instanz „Location“ euer Standort eingetragen ist. Er wird automatisch als Zuhause verwendet.
+4. Die Instanz in der Kachel-Visualisierung anzeigen.
 
-## Datenquelle
+## Datenquellen
 
-Die Route stammt aus Googles Santa Tracker. Es gibt dafür keine offizielle, dokumentierte Schnittstelle. Die Zeiten in der Datei stammen von 2019 und werden auf das laufende Jahr gelegt. Ist die Datei nicht erreichbar, verwendet das Modul die zuletzt geladene oder die mitgelieferte Route (`libs/route.json`, englische Ortsnamen). Vor einer Veröffentlichung im Module Store die Nutzungsrechte an den Routendaten klären.
+- **Route:** Die Route stammt aus Googles Santa Tracker. Das Modul lädt sie als Datei von einem Google-Server. Euer Standort wird dabei nicht übertragen. Die Zeiten stammen von 2019 und werden auf das laufende Jahr gelegt.
+- **Kartenumrisse:** Natural Earth (gemeinfrei)
 
-Kartenumrisse: Natural Earth (gemeinfrei).
+Dieses Projekt steht in keiner Verbindung zu Google.
+
+## Fehler und Wünsche
+
+Bitte als [Issue auf GitHub](https://github.com/Loerdy/symcon-santatracker/issues) melden, am besten mit Symcon-Version und Screenshot.
