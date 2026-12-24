@@ -1,13 +1,15 @@
 {
     "elements": [
         {
+            "type": "CheckBox",
+            "name": "UseSystemLocation",
+            "caption": "Use position of the Location core instance",
+            "onChange": "IPS_RequestAction($id, 'UseSystemLocation', $UseSystemLocation);"
+        },
+        {
             "type": "SelectLocation",
             "name": "Location",
             "caption": "Home"
-        },
-        {
-            "type": "Label",
-            "caption": "If no position is selected, the position of the Location core instance is used."
         },
         {
             "type": "CheckBox",
@@ -36,7 +38,7 @@
         {
             "code": 201,
             "icon": "error",
-            "caption": "No home position available. Please select one."
+            "caption": "No home position available. Please set it in the Location core instance or select your own."
         }
     ]
 }

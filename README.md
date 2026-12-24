@@ -16,7 +16,8 @@ Danach "Instanz hinzufügen" → "SantaTracker".
 
 | Einstellung | Bedeutung |
 | --- | --- |
-| Zuhause | Position für Ankunftszeit und Entfernung. Leer = Position der Kern-Instanz "Location". |
+| Standort der Kern-Instanz "Location" verwenden | Standardmäßig an: Zuhause ist der in "Location" eingetragene Standort. Änderungen dort werden sofort übernommen. |
+| Zuhause | Eigene Position für Ankunftszeit und Entfernung. Nur sichtbar, wenn der Standort aus "Location" nicht verwendet wird. |
 | Ankunftszeit selbst festlegen | Verschiebt die gesamte Route so, dass Santa zur gewählten Uhrzeit da ist. Zeiten vor 12 Uhr gelten für die Nacht zum 25. Dezember. |
 | Variablen anlegen | Optional, standardmäßig aus: Ort, Ankunft, Entfernung (km). Belegt 3 Variablen. |
 

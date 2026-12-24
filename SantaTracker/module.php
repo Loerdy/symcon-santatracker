@@ -23,6 +23,7 @@ class SantaTracker extends IPSModuleStrict
         //Never delete this line!
         parent::Create();
 
+        $this->RegisterPropertyBoolean('UseSystemLocation', true);
         $this->RegisterPropertyString('Location', '{"latitude":0,"longitude":0}');
         $this->RegisterPropertyBoolean('UseCustomArrival', false);
         $this->RegisterPropertyString('CustomArrival', '{"hour":18,"minute":0,"second":0}');
@@ -35,6 +36,41 @@ class SantaTracker extends IPSModuleStrict
         $this->RegisterTimer('Variables', 0, 'SANTA_UpdateVariables($_IPS[\'TARGET\']);');
 
         $this->SetVisualizationType(1);
+    }
+
+    public function Migrate(string $JSONData): string
+    {
+        //Never delete this line!
+        parent::Migrate($JSONData);
+
+        // Bis 1.0 hatte eine gewählte Position immer Vorrang vor der Location-Instanz
+        $data = json_decode($JSONData);
+        if (!isset($data->configuration->Location) || isset($data->configuration->UseSystemLocation)) {
+            return '';
+        }
+        $data->configuration->UseSystemLocation = !self::IsValidLocation(json_decode($data->configuration->Location, true));
+        return json_encode($data, JSON_THROW_ON_ERROR);
+    }
+
+    public function GetConfigurationForm(): string
+    {
+        $form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
+        foreach ($form['elements'] as &$element) {
+            if (($element['name'] ?? '') === 'Location') {
+                $element['visible'] = !$this->ReadPropertyBoolean('UseSystemLocation');
+            }
+        }
+        unset($element);
+        return json_encode($form, JSON_THROW_ON_ERROR);
+    }
+
+    public function RequestAction(string $Ident, mixed $Value): void
+    {
+        if ($Ident !== 'UseSystemLocation') {
+            throw new Exception('Invalid Ident');
+        }
+        // Nur das Formular anpassen, gespeichert wird erst beim Übernehmen
+        $this->UpdateFormField('Location', 'visible', !$Value);
     }
 
     public function ApplyChanges(): void
@@ -53,18 +89,23 @@ class SantaTracker extends IPSModuleStrict
             return;
         }
 
-        $this->SetStatus($this->GetHome() === null ? self::STATUS_NO_HOME : IS_ACTIVE);
+        foreach (IPS_GetInstanceListByModuleID(self::LOCATION_CONTROL) as $id) {
+            $this->RegisterMessage($id, IM_CHANGESETTINGS);
+        }
+
         $this->SetTimerInterval('Variables', $keep ? 60 * 1000 : 0);
         // Download im Timer, damit das Übernehmen nicht auf das Internet wartet
         $this->SetTimerInterval('Refresh', 1000);
-        $this->UpdateVariables();
-        $this->PushTile();
+        $this->UpdateHome();
     }
 
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
         if ($Message === IPS_KERNELSTARTED) {
             $this->ApplyChanges();
+        } elseif ($Message === IM_CHANGESETTINGS && $this->ReadPropertyBoolean('UseSystemLocation')) {
+            // Der Standort der Location-Instanz wurde evtl. geändert
+            $this->UpdateHome();
         }
     }
 
@@ -120,6 +161,13 @@ class SantaTracker extends IPSModuleStrict
         if ($this->GetValue($Ident) !== $Value) {
             $this->SetValue($Ident, $Value);
         }
+    }
+
+    private function UpdateHome(): void
+    {
+        $this->SetStatus($this->GetHome() === null ? self::STATUS_NO_HOME : IS_ACTIVE);
+        $this->UpdateVariables();
+        $this->PushTile();
     }
 
     private function PushTile(): void
@@ -259,8 +307,9 @@ class SantaTracker extends IPSModuleStrict
 
     private function GetHome(): ?array
     {
-        $location = json_decode($this->ReadPropertyString('Location'), true);
-        if (!self::IsValidLocation($location)) {
+        if (!$this->ReadPropertyBoolean('UseSystemLocation')) {
+            $location = json_decode($this->ReadPropertyString('Location'), true);
+        } else {
             $location = null;
             foreach (IPS_GetInstanceListByModuleID(self::LOCATION_CONTROL) as $id) {
                 $configuration = json_decode(IPS_GetConfiguration($id), true);

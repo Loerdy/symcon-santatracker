@@ -2,12 +2,12 @@
     "translations": {
         "de": {
             "Home": "Zuhause",
-            "If no position is selected, the position of the Location core instance is used.": "Ist keine Position gewählt, wird die Position der Kern-Instanz \"Location\" verwendet.",
+            "Use position of the Location core instance": "Standort der Kern-Instanz \"Location\" verwenden",
             "Set arrival time myself (shifts the whole route)": "Ankunftszeit selbst festlegen (verschiebt die gesamte Route)",
             "Arrival at home on Christmas Eve": "Ankunft bei uns an Heiligabend",
             "Create variables (location, arrival, distance)": "Variablen anlegen (Ort, Ankunft, Entfernung)",
             "Update route now": "Route jetzt aktualisieren",
-            "No home position available. Please select one.": "Keine Position für Zuhause vorhanden. Bitte auswählen.",
+            "No home position available. Please set it in the Location core instance or select your own.": "Keine Position für Zuhause vorhanden. Bitte in der Kern-Instanz \"Location\" eintragen oder eine eigene auswählen.",
             "Route updated.": "Route aktualisiert.",
             "Route could not be loaded. The stored route is used.": "Route konnte nicht geladen werden. Die gespeicherte Route wird verwendet.",
             "Location": "Ort",
