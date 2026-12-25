@@ -106,9 +106,7 @@ class SantaTracker extends IPSModuleStrict
             return;
         }
 
-        foreach (IPS_GetInstanceListByModuleID(self::LOCATION_CONTROL) as $id) {
-            $this->RegisterMessage($id, IM_CHANGESETTINGS);
-        }
+        $this->UpdateLocationMessages();
 
         $this->SetTimerInterval('Variables', $keep ? 60 * 1000 : 0);
         $this->SetTimerInterval('Refresh', self::REFRESH_INTERVAL);
@@ -154,6 +152,21 @@ class SantaTracker extends IPSModuleStrict
             $this->SetValueIfChanged('Distance', (int) round(
                 self::Distance($position['latitude'], $position['longitude'], $home['latitude'], $home['longitude'])
             ));
+        }
+    }
+
+    /** Überwacht die Location-Instanzen nur, wenn deren Standort verwendet wird, und meldet alte Registrierungen ab. */
+    private function UpdateLocationMessages(): void
+    {
+        foreach ($this->GetMessageList() as $senderID => $messages) {
+            if (in_array(IM_CHANGESETTINGS, $messages, true)) {
+                $this->UnregisterMessage($senderID, IM_CHANGESETTINGS);
+            }
+        }
+        if ($this->ReadPropertyBoolean('UseSystemLocation')) {
+            foreach (IPS_GetInstanceListByModuleID(self::LOCATION_CONTROL) as $id) {
+                $this->RegisterMessage($id, IM_CHANGESETTINGS);
+            }
         }
     }
 
