@@ -53,7 +53,7 @@ In Module Control über „+“ die Adresse `https://github.com/Loerdy/symcon-sa
 | Anzeigen ab | 26. Dezember | 25., 26. oder 27. Dezember. Am 25. Dezember wechselt die Kachel erst, wenn Santa wieder am Nordpol ist. |
 | Neujahrsgruß bis einschließlich | 1. Januar | 1., 2. oder 6. Januar. Danach erscheint wieder der Santa Tracker. |
 | Feuerwerk | an | Kleine Feuerwerke auf der Weltkarte und ein großes in der ersten Stunde des Jahres. Entfällt auf Geräten, auf denen Animationen reduziert sind. |
-| Skyline und Uhr: eine Minute zur Weltkarte wechseln, wenn irgendwo das neue Jahr beginnt | aus | Zeigt den Ort auf der Weltkarte und kehrt danach zurück. Zum Jahreswechsel in eurer Zeitzone bleibt die gewählte Darstellung stehen. Ohne Wirkung bei der Neujahrswelle. |
+| Skyline und Uhr: zur Weltkarte wechseln, sobald irgendwo das neue Jahr beginnt | aus | In Deutschland ist das an Silvester um 11 Uhr. Die Weltkarte bleibt dann bis zum Ende des Neujahrsgrußes stehen. Ohne Wirkung bei der Neujahrswelle. |
 
 | Ankunftszeit | Bedeutung |
 | --- | --- |
@@ -85,7 +85,7 @@ Die Kachel passt sich der Größe an. In großen Ansichten ab etwa 900 × 500 Pi
 
 Bis 24 Stunden vor Mitternacht zählt die Kachel in Tagen und Stunden, danach in Sekunden. Maßgeblich sind Uhr und Zeitzone des Symcon-Servers. Die Statusvariablen gehören weiterhin zum Santa Tracker.
 
-Mit „Vorschau des Jahreswechsels starten“ in der Instanzkonfiguration könnt ihr Silvester vorab ansehen. Die Vorschau läuft eine Minute lang in jeder geöffneten Kachel: 20 Sekunden Zeitraffer ab Silvestervormittag, 15 Sekunden Countdown und 25 Sekunden Neujahr. Danach schaltet die Kachel selbst zurück. Ist der Wechsel zur Weltkarte eingeschaltet, zeigt die Vorschau zusätzlich ein Beispiel dafür und dauert gut 10 Sekunden länger. Es gelten die gespeicherten Einstellungen, der Neujahrszähler muss dafür nicht eingeschaltet sein.
+Mit „Vorschau des Jahreswechsels starten“ in der Instanzkonfiguration könnt ihr Silvester vorab ansehen. Die Vorschau läuft eine Minute lang in jeder geöffneten Kachel: 20 Sekunden Zeitraffer ab Silvestervormittag, 15 Sekunden Countdown und 25 Sekunden Neujahr. Danach schaltet die Kachel selbst zurück. Ist der Wechsel zur Weltkarte eingeschaltet, zeigt die Vorschau zuerst diesen Moment in Echtzeit. Es gelten die gespeicherten Einstellungen, der Neujahrszähler muss dafür nicht eingeschaltet sein.
 
 ## 8. PHP-Befehle
 

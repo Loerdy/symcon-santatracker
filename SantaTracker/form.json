@@ -117,7 +117,7 @@
         {
             "type": "CheckBox",
             "name": "NewYearMapVisit",
-            "caption": "Skyline and clock: switch to the world map for one minute when the new year begins somewhere"
+            "caption": "Skyline and clock: switch to the world map as soon as the new year begins somewhere"
         }
     ],
     "actions": [
