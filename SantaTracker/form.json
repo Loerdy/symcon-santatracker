@@ -50,7 +50,7 @@
             "type": "CheckBox",
             "name": "NewYear",
             "caption": "Show a New Year countdown after Christmas",
-            "onChange": "IPS_RequestAction($id, 'NewYear', $NewYear);"
+            "onChange": "IPS_RequestAction($id, 'NewYearForm', json_encode([$NewYear, $NewYearStyle]));"
         },
         {
             "type": "Select",
@@ -68,8 +68,32 @@
                 {
                     "caption": "Clock",
                     "value": 2
+                },
+                {
+                    "caption": "Own image",
+                    "value": 3
                 }
-            ]
+            ],
+            "onChange": "IPS_RequestAction($id, 'NewYearForm', json_encode([$NewYear, $NewYearStyle]));"
+        },
+        {
+            "type": "SelectMedia",
+            "name": "NewYearImage",
+            "caption": "Image",
+            "onChange": "IPS_RequestAction($id, 'NewYearImage', $NewYearImage);"
+        },
+        {
+            "type": "Label",
+            "name": "NewYearImageHint",
+            "caption": "No image selected. The tile shows the skyline until then. Suitable are JPEG, PNG, GIF and WebP up to 2 MB."
+        },
+        {
+            "type": "NumberSpinner",
+            "name": "NewYearImageDim",
+            "caption": "Darken image",
+            "minimum": 0,
+            "maximum": 80,
+            "suffix": " %"
         },
         {
             "type": "Select",
@@ -117,7 +141,7 @@
         {
             "type": "CheckBox",
             "name": "NewYearMapVisit",
-            "caption": "Skyline and clock: switch to the world map as soon as the new year begins somewhere"
+            "caption": "Skyline, clock and own image: switch to the world map as soon as the new year begins somewhere"
         }
     ],
     "actions": [

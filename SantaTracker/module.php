@@ -11,8 +11,15 @@ class SantaTracker extends IPSModuleStrict
     private const ARRIVAL_CUSTOM = 2;
     private const REFRESH_INTERVAL = 6 * 60 * 60 * 1000;
 
-    // Felder im Formular, die nur mit dem Neujahrszähler sichtbar sind
+    private const STYLE_IMAGE = 3;
+    // Skripte haben in Symcon nur 32 MB Speicher, und das Bild wird mehrfach umkodiert
+    private const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
+    private const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    private const IMAGE_MESSAGES = [MM_UPDATE, MM_CHANGEFILE, MM_AVAILABLE, MM_DELETE];
+
+    // Felder im Formular, die nur mit dem Neujahrszähler bzw. nur mit eigenem Bild sichtbar sind
     private const NEW_YEAR_FIELDS = ['NewYearStyle', 'NewYearStart', 'NewYearEnd', 'NewYearFireworks', 'NewYearMapVisit'];
+    private const IMAGE_FIELDS = ['NewYearImage', 'NewYearImageHint', 'NewYearImageDim'];
 
     // Positionen in einem Eintrag der Route
     private const ARRIVAL = 0;
@@ -39,6 +46,9 @@ class SantaTracker extends IPSModuleStrict
         $this->RegisterPropertyInteger('NewYearEnd', 1);
         $this->RegisterPropertyBoolean('NewYearFireworks', true);
         $this->RegisterPropertyBoolean('NewYearMapVisit', false);
+        // 1 bedeutet: kein Medienobjekt ausgewählt
+        $this->RegisterPropertyInteger('NewYearImage', 1);
+        $this->RegisterPropertyInteger('NewYearImageDim', 30);
 
         $this->RegisterTimer('Refresh', 0, 'SANTA_Refresh($_IPS[\'TARGET\']);');
         $this->RegisterTimer('Variables', 0, 'SANTA_UpdateVariables($_IPS[\'TARGET\']);');
@@ -80,6 +90,11 @@ class SantaTracker extends IPSModuleStrict
                 $element['visible'] = $this->ReadPropertyInteger('ArrivalMode') === self::ARRIVAL_CUSTOM;
             } elseif (in_array($element['name'] ?? '', self::NEW_YEAR_FIELDS, true)) {
                 $element['visible'] = $this->ReadPropertyBoolean('NewYear');
+            } elseif (in_array($element['name'] ?? '', self::IMAGE_FIELDS, true)) {
+                $element['visible'] = $this->ReadPropertyBoolean('NewYear') && $this->ReadPropertyInteger('NewYearStyle') === self::STYLE_IMAGE;
+                if ($element['name'] === 'NewYearImageHint') {
+                    $element['caption'] = self::GetImageHint($this->ReadPropertyInteger('NewYearImage'));
+                }
             }
         }
         unset($element);
@@ -96,10 +111,17 @@ class SantaTracker extends IPSModuleStrict
             case 'ArrivalMode':
                 $this->UpdateFormField('CustomArrival', 'visible', $Value === self::ARRIVAL_CUSTOM);
                 break;
-            case 'NewYear':
+            case 'NewYearForm':
+                [$enabled, $style] = json_decode($Value, true);
                 foreach (self::NEW_YEAR_FIELDS as $field) {
-                    $this->UpdateFormField($field, 'visible', $Value);
+                    $this->UpdateFormField($field, 'visible', $enabled);
                 }
+                foreach (self::IMAGE_FIELDS as $field) {
+                    $this->UpdateFormField($field, 'visible', $enabled && $style === self::STYLE_IMAGE);
+                }
+                break;
+            case 'NewYearImage':
+                $this->UpdateFormField('NewYearImageHint', 'caption', $this->Translate(self::GetImageHint($Value)));
                 break;
             case 'NewYearPreview':
                 // Läuft nur in den gerade geöffneten Kacheln, die danach selbst zurückschalten
@@ -120,13 +142,15 @@ class SantaTracker extends IPSModuleStrict
         $this->MaintainVariable('Arrival', $this->Translate('Arrival'), VARIABLETYPE_INTEGER, '~UnixTimestamp', 2, $keep);
         $this->MaintainVariable('Distance', $this->Translate('Distance (km)'), VARIABLETYPE_INTEGER, '', 3, $keep);
 
+        $this->UpdateReferences();
+
         // Vor KR_READY ist die Location-Instanz evtl. noch nicht verfügbar
         if (IPS_GetKernelRunlevel() !== KR_READY) {
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             return;
         }
 
-        $this->UpdateLocationMessages();
+        $this->UpdateMessages();
 
         $this->SetTimerInterval('Variables', $keep ? 60 * 1000 : 0);
         $this->SetTimerInterval('Refresh', self::REFRESH_INTERVAL);
@@ -140,6 +164,9 @@ class SantaTracker extends IPSModuleStrict
         } elseif ($Message === IM_CHANGESETTINGS && $this->ReadPropertyBoolean('UseSystemLocation')) {
             // Der Standort der Location-Instanz wurde evtl. geändert
             $this->UpdateHome();
+        } elseif (in_array($Message, self::IMAGE_MESSAGES, true)) {
+            // Das eigene Bild wurde ausgetauscht oder gelöscht
+            $this->PushTile();
         }
     }
 
@@ -175,17 +202,35 @@ class SantaTracker extends IPSModuleStrict
         }
     }
 
-    /** Überwacht die Location-Instanzen nur, wenn deren Standort verwendet wird, und meldet alte Registrierungen ab. */
-    private function UpdateLocationMessages(): void
+    /** Verknüpft das eigene Bild mit der Instanz, damit Symcon vor dem Löschen darauf hinweisen kann. */
+    private function UpdateReferences(): void
+    {
+        foreach ($this->GetReferenceList() as $id) {
+            $this->UnregisterReference($id);
+        }
+        $image = $this->ReadPropertyInteger('NewYearImage');
+        if (IPS_MediaExists($image)) {
+            $this->RegisterReference($image);
+        }
+    }
+
+    /** Überwacht das eigene Bild und bei Bedarf die Location-Instanzen und meldet alte Registrierungen ab. */
+    private function UpdateMessages(): void
     {
         foreach ($this->GetMessageList() as $senderID => $messages) {
-            if (in_array(IM_CHANGESETTINGS, $messages, true)) {
-                $this->UnregisterMessage($senderID, IM_CHANGESETTINGS);
+            foreach (array_intersect([IM_CHANGESETTINGS, ...self::IMAGE_MESSAGES], $messages) as $message) {
+                $this->UnregisterMessage($senderID, $message);
             }
         }
         if ($this->ReadPropertyBoolean('UseSystemLocation')) {
             foreach (IPS_GetInstanceListByModuleID(self::LOCATION_CONTROL) as $id) {
                 $this->RegisterMessage($id, IM_CHANGESETTINGS);
+            }
+        }
+        $image = $this->ReadPropertyInteger('NewYearImage');
+        if ($this->ReadPropertyInteger('NewYearStyle') === self::STYLE_IMAGE && IPS_MediaExists($image)) {
+            foreach (self::IMAGE_MESSAGES as $message) {
+                $this->RegisterMessage($image, $message);
             }
         }
     }
@@ -224,7 +269,7 @@ class SantaTracker extends IPSModuleStrict
             'newYear'        => $Preview || $this->ReadPropertyBoolean('NewYear') ? $this->GetNewYear($Now, $schedule['end'], count($schedule['stops'])) : null,
             'newYearEnabled' => $this->ReadPropertyBoolean('NewYear'),
             'preview'        => $Preview
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
     }
 
     /** Daten für den Neujahrszähler. Das Umschalten übernimmt die Kachel selbst. */
@@ -257,6 +302,9 @@ class SantaTracker extends IPSModuleStrict
             'style'      => $this->ReadPropertyInteger('NewYearStyle'),
             'fireworks'  => $this->ReadPropertyBoolean('NewYearFireworks'),
             'mapVisit'   => $this->ReadPropertyBoolean('NewYearMapVisit'),
+            // Ohne brauchbares Bild zeigt die Kachel die Skyline
+            'image'      => $this->ReadPropertyInteger('NewYearStyle') === self::STYLE_IMAGE ? self::GetImage($this->ReadPropertyInteger('NewYearImage')) : null,
+            'dim'        => $this->ReadPropertyInteger('NewYearImageDim'),
             'times'      => $times,
             'highlights' => $data['highlights'],
             // Orte, die nicht auf der Route liegen: Breite, Länge, Ort, Land, Zeitpunkt
@@ -265,6 +313,38 @@ class SantaTracker extends IPSModuleStrict
                 $data['places']
             )
         ];
+    }
+
+    /** Eigenes Bild als Data-URL; null, wenn es fehlt, zu groß oder kein passendes Format ist. */
+    private static function GetImage(int $MediaID): ?string
+    {
+        if (!IPS_MediaExists($MediaID)) {
+            return null;
+        }
+        $media = IPS_GetMedia($MediaID);
+        if ($media['MediaType'] !== MEDIATYPE_IMAGE || !$media['MediaIsAvailable'] || $media['MediaSize'] > self::MAX_IMAGE_SIZE) {
+            return null;
+        }
+        $content = IPS_GetMediaContent($MediaID);
+        // Für das Format genügt der Anfang der Datei, bei JPEG können vorher Metadaten stehen
+        $info = @getimagesizefromstring(base64_decode(substr($content, 0, 256 * 1024)));
+        $type = $info === false ? '' : $info['mime'];
+        return in_array($type, self::IMAGE_TYPES, true) ? 'data:' . $type . ';base64,' . $content : null;
+    }
+
+    /** Hinweis im Formular: was mit dem Bild nicht stimmt oder welche Bilder geeignet sind. */
+    private static function GetImageHint(int $MediaID): string
+    {
+        if (!IPS_MediaExists($MediaID)) {
+            return 'No image selected. The tile shows the skyline until then. Suitable are JPEG, PNG, GIF and WebP up to 2 MB.';
+        }
+        if (IPS_GetMedia($MediaID)['MediaSize'] > self::MAX_IMAGE_SIZE) {
+            return 'This image is larger than 2 MB. The tile shows the skyline instead. Please reduce the size of the image.';
+        }
+        if (self::GetImage($MediaID) === null) {
+            return 'This image cannot be used. The tile shows the skyline instead. Suitable are JPEG, PNG, GIF and WebP up to 2 MB.';
+        }
+        return 'The image fills the whole tile. Depending on the shape of the tile, the edges are cropped.';
     }
 
     /** Beginn des Jahres in einer Zeitzone; null, wenn das System die Zeitzone nicht kennt. */

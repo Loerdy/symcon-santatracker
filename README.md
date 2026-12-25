@@ -19,11 +19,12 @@ Live-Kachel für die Kachel-Visualisierung: Sie zeigt an Heiligabend, wo der Wei
 
 Nach Weihnachten wird die Kachel auf Wunsch selbst zum Countdown bis Neujahr und danach wieder zum Santa Tracker.
 
-![Drei Darstellungen des Neujahrszählers: Weltkarte, Skyline und Uhr](imgs/neujahr.png)
+![Drei der Darstellungen des Neujahrszählers: Weltkarte, Skyline und Uhr](imgs/neujahr.png)
 
 - **Neujahrswelle:** Auf der Weltkarte gehen die Lichter Ort für Ort an, sobald dort das neue Jahr beginnt
 - **Skyline:** Großer Countdown über einer Stadt bei Nacht
 - **Uhr:** Aktuelle Uhrzeit mit einem Ring, der sich bis zum Jahreswechsel füllt
+- **Eigenes Bild:** Countdown auf einem eigenen Foto aus den Symcon-Medien
 
 Zum Einschalten in der Instanz „Nach Weihnachten Neujahrszähler anzeigen“ anhaken. Mit „Vorschau des Jahreswechsels starten“ könnt ihr Silvester vorab ansehen. Alle Einstellungen stehen in der [Dokumentation des Moduls](SantaTracker/README.md#5-einstellungen).
 

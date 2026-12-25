@@ -51,10 +51,12 @@ In Module Control über „+“ die Adresse `https://github.com/Loerdy/symcon-sa
 | Variablen anlegen | aus | Legt drei Variablen an, siehe [Statusvariablen](#6-statusvariablen). |
 | Nach Weihnachten Neujahrszähler anzeigen | aus | Die Kachel wechselt selbst zum Neujahrszähler und danach zurück. Die folgenden Einstellungen sind nur dann sichtbar. |
 | Darstellung | Neujahrswelle | Siehe [Neujahrszähler](#neujahrszähler) |
+| Bild | keins | Medienobjekt mit eurem Bild (JPEG, PNG, GIF oder WebP bis 2 MB). Nur sichtbar bei „Eigenes Bild“. |
+| Bild abdunkeln | 30 % | 0 bis 80 %. Macht den Countdown auf hellen Bildern besser lesbar. Nur sichtbar bei „Eigenes Bild“. |
 | Anzeigen ab | 26. Dezember | 25., 26. oder 27. Dezember. Am 25. Dezember wechselt die Kachel erst, wenn Santa wieder am Nordpol ist. |
 | Neujahrsgruß bis einschließlich | 1. Januar | 1., 2. oder 6. Januar. Danach erscheint wieder der Santa Tracker. |
 | Feuerwerk | an | Kleine Feuerwerke auf der Weltkarte und ein großes in der ersten Stunde des Jahres. Entfällt auf Geräten, auf denen Animationen reduziert sind. |
-| Skyline und Uhr: zur Weltkarte wechseln, sobald irgendwo das neue Jahr beginnt | aus | In Deutschland ist das an Silvester um 11 Uhr. Die Weltkarte bleibt dann bis zum Ende des Neujahrsgrußes stehen. Ohne Wirkung bei der Neujahrswelle. |
+| Skyline, Uhr und eigenes Bild: zur Weltkarte wechseln, sobald irgendwo das neue Jahr beginnt | aus | In Deutschland ist das an Silvester um 11 Uhr. Die Weltkarte bleibt dann bis zum Ende des Neujahrsgrußes stehen. Ohne Wirkung bei der Neujahrswelle. |
 
 | Ankunftszeit | Bedeutung |
 | --- | --- |
@@ -78,13 +80,16 @@ Die Kachel passt sich der Größe an. In großen Ansichten ab etwa 900 × 500 Pi
 
 ### Neujahrszähler
 
-![Drei Darstellungen des Neujahrszählers: Weltkarte, Skyline und Uhr](../imgs/neujahr.png)
+![Drei der Darstellungen des Neujahrszählers: Weltkarte, Skyline und Uhr](../imgs/neujahr.png)
 
 | Darstellung | Beschreibung |
 | --- | --- |
 | Neujahrswelle (Weltkarte) | Die Lichter gehen Ort für Ort an, sobald dort das neue Jahr beginnt. Dazu läuft der Countdown für euer Zuhause. |
 | Skyline | Großer Countdown über einer Stadt bei Nacht. Bis Mitternacht leuchten immer mehr Fenster. |
 | Uhr | Zeigt die aktuelle Uhrzeit. Der goldene Ring füllt sich bis zum Jahreswechsel. |
+| Eigenes Bild | Großer Countdown auf einem eigenen Foto. Fehlt das Bild oder ist es ungeeignet, erscheint die Skyline. |
+
+**Eigenes Bild einrichten:** Im Objektbaum über „Objekt hinzufügen“ ein Medienobjekt vom Typ Bild anlegen und das Foto hochladen. Danach in der Instanz „Eigenes Bild“ wählen und das Medienobjekt auswählen. Das Bild füllt die ganze Kachel, die Ränder werden je nach Form abgeschnitten. Für Wandpanels genügen etwa 1600 Pixel Breite. Wird das Bild im Medienobjekt ausgetauscht, aktualisiert sich die Kachel von selbst.
 
 Bis 24 Stunden vor Mitternacht zählt die Kachel in Tagen und Stunden, danach in Sekunden. Maßgeblich sind Uhr und Zeitzone des Symcon-Servers. Die Statusvariablen gehören weiterhin zum Santa Tracker.
 
@@ -110,6 +115,7 @@ SANTA_Refresh(12345);
 | Es schneit nicht | Prüfen, ob am Anzeigegerät Animationen reduziert sind. |
 | Das Feuerwerk fehlt | Prüfen, ob „Feuerwerk“ eingeschaltet ist und ob am Anzeigegerät Animationen reduziert sind. |
 | Der Neujahrszähler erscheint nicht | Prüfen, ob „Nach Weihnachten Neujahrszähler anzeigen“ eingeschaltet und das Datum bei „Anzeigen ab“ erreicht ist. |
+| Statt des eigenen Bildes erscheint die Skyline | Den Hinweis unter der Bildauswahl beachten: Das Bild fehlt, ist größer als 2 MB oder hat ein ungeeignetes Format, z. B. HEIC vom iPhone. |
 | Die Vorschau startet nicht | Zuerst die Kachel in der Visualisierung öffnen, dann den Knopf drücken. |
 | Die maximierte Kachel zeigt nur eine Liste | Die Karte erscheint dort erst ab Symcon 9.1. |
 

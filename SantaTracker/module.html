@@ -97,6 +97,23 @@
         text-shadow: 0 1px 6px #0b1a33;
     }
 
+    #photo,
+    #photo img,
+    #shade {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    #photo img {
+        object-fit: cover;
+    }
+
+    #shade {
+        background: #0b1a33;
+    }
+
     #preview {
         position: absolute;
         top: .6em;
@@ -110,6 +127,12 @@
         font-weight: 700;
     }
 
+    #santa.photo #count .number,
+    #santa.photo #count .title {
+        text-shadow: 0 1px 4px #0b1a33, 0 2px 14px #0b1a33;
+    }
+
+    #santa.photo #count,
     #santa.skyline #count {
         justify-content: flex-start;
         padding-top: 6vh;
@@ -241,6 +264,7 @@
 </style>
 <div id="santa">
     <div id="map">
+        <div id="photo" hidden><img alt=""><div id="shade"></div></div>
         <canvas></canvas>
         <div id="house" hidden>
             <svg viewBox="0 0 24 24" width="100%"><path d="M4 11h16v11H4z" fill="#f4efe2"/><path d="M12 1 1 12h22z" fill="#e0453a"/><path d="M10 15h4v7h-4z" fill="#7a4a2a"/></svg>
@@ -311,6 +335,7 @@
         clockOffset = data.now - Date.now() / 1000;
         previewStart = null;
         preparePlaces();
+        preparePhoto();
         if (data.preview) startPreview();
         tick();
     }
@@ -444,7 +469,7 @@
         text('homeDetail', Math.abs(left) <= 120 ? tr('Santa is here!') : left > 0 ? `${tr('in')} ${duration(left)}` : tr('He has already been here'));
     }
 
-    // "scene": Skyline und Uhr füllen die Kachel ohne Textfeld
+    // "scene": Skyline, Uhr und eigenes Bild füllen die Kachel ohne Textfeld
     function layout(scene = false) {
         const width = root.clientWidth, height = Math.max(0, window.innerHeight - root.getBoundingClientRect().top);
         root.style.height = height + 'px';
@@ -558,9 +583,9 @@
 
     // ---- Neujahrszähler ----
 
-    const STYLES = ['wave', 'skyline', 'clock'];
+    const STYLES = ['wave', 'skyline', 'clock', 'photo'];
     const SPARK_COLORS = ['#ffcf6b', '#ff7a6b', '#9fd4ff', '#f4efe2', '#d9a8ff'];
-    let places = [], sparkPoints = [], sparkSky = false;
+    let places = [], sparkPoints = [], sparkSky = false, photoFailed = false;
 
     const fill = (template, ...values) => values.reduce((result, value) => result.replace('%s', () => value), tr(template));
 
@@ -568,6 +593,24 @@
     function noise(n) {
         const x = Math.sin(n * 127.1) * 43758.5453;
         return x - Math.floor(x);
+    }
+
+    const photo = el('photo').querySelector('img');
+    // Der Browser kann das Bild nicht darstellen, dann übernimmt die Skyline
+    photo.addEventListener('error', () => {
+        photoFailed = true;
+        render();
+    });
+
+    function preparePhoto() {
+        const image = data.newYear && data.newYear.image;
+        if (!image) {
+            photo.removeAttribute('src');
+        } else if (photo.getAttribute('src') !== image) {
+            photoFailed = false;
+            photo.src = image;
+        }
+        if (image) el('shade').style.opacity = data.newYear.dim / 100;
     }
 
     function preparePlaces() {
@@ -591,10 +634,11 @@
         return places.filter(place => place.at === at).sort((a, b) => b.known - a.known);
     }
 
-    // Skyline und Uhr wechseln auf Wunsch zur Karte, sobald irgendwo das Jahr beginnt, und bleiben dort
+    // Alle anderen Darstellungen wechseln auf Wunsch zur Karte, sobald irgendwo das Jahr beginnt, und bleiben dort
     function currentStyle(now) {
-        const { style, mapVisit } = data.newYear;
-        return mapVisit && places.length && now >= places[0].at ? 'wave' : STYLES[style] || STYLES[0];
+        const { style, mapVisit, image } = data.newYear, name = STYLES[style] || STYLES[0];
+        if (mapVisit && places.length && now >= places[0].at) return 'wave';
+        return name === 'photo' && (!image || photoFailed) ? 'skyline' : name;
     }
 
     function renderNewYear(now, name) {
@@ -620,7 +664,7 @@
         } else {
             el('house').hidden = true;
             const area = prepareCanvas();
-            if (area) (name === 'skyline' ? drawSkyline : drawClock)(area, now);
+            if (area && name !== 'photo') (name === 'skyline' ? drawSkyline : drawClock)(area, now);
         }
         // Auf der Karte steht der Countdown schon im Text, groß erscheint er nur zum Jahreswechsel
         el('count').hidden = isMap && (!(final || party) || map.clientHeight < 110);
@@ -885,6 +929,7 @@
         document.documentElement.classList.toggle('newyear', active);
         const style = active ? currentStyle(now) : '';
         STYLES.forEach(name => root.classList.toggle(name, name === style));
+        el('photo').hidden = style !== 'photo';
         if (active) {
             renderNewYear(now, style);
         } else {

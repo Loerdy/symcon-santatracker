@@ -51,10 +51,12 @@ In Module Control, click "+" and add `https://github.com/Loerdy/symcon-santatrac
 | Create variables | off | Creates three variables, see [Status variables](#6-status-variables). |
 | Show a New Year countdown after Christmas | off | The tile switches to the New Year countdown and back again by itself. The following settings are only visible when this is on. |
 | Design | New Year wave | See [New Year countdown](#new-year-countdown) |
+| Image | none | Media object with your image (JPEG, PNG, GIF or WebP up to 2 MB). Only visible with "Own image". |
+| Darken image | 30 % | 0 to 80 %. Makes the countdown easier to read on bright images. Only visible with "Own image". |
 | Show from | December 26 | December 25, 26 or 27. On December 25, the tile only switches once Santa is back at the North Pole. |
 | New Year greeting up to and including | January 1 | January 1, 2 or 6. After that, the Santa Tracker returns. |
 | Fireworks | on | Small fireworks on the world map and large ones during the first hour of the year. Not shown on devices with reduced motion enabled. |
-| Skyline and clock: switch to the world map as soon as the new year begins somewhere | off | In Germany, this is at 11:00 on New Year's Eve. The world map then stays until the end of the New Year greeting. Has no effect with the New Year wave. |
+| Skyline, clock and own image: switch to the world map as soon as the new year begins somewhere | off | In Germany, this is at 11:00 on New Year's Eve. The world map then stays until the end of the New Year greeting. Has no effect with the New Year wave. |
 
 | Arrival time | Meaning |
 | --- | --- |
@@ -78,13 +80,16 @@ The tile adapts to its size. In large views from about 900 × 500 pixels, the te
 
 ### New Year countdown
 
-![Three designs of the New Year countdown: world map, skyline and clock](../imgs/neujahr.png)
+![Three of the designs of the New Year countdown: world map, skyline and clock](../imgs/neujahr.png)
 
 | Design | Description |
 | --- | --- |
 | New Year wave (world map) | The lights come on place by place as the new year begins there, next to the countdown for your home. |
 | Skyline | Large countdown above a city at night. More and more windows light up towards midnight. |
 | Clock | Shows the current time. The golden ring fills up until the new year. |
+| Own image | Large countdown on your own photo. If the image is missing or unsuitable, the skyline appears. |
+
+**Setting up your own image:** Add a media object of type image to the object tree and upload the photo. Then choose "Own image" in the instance and select the media object. The image fills the whole tile, and the edges are cropped depending on its shape. About 1600 pixels in width are enough for wall panels. If you replace the image in the media object, the tile updates by itself.
 
 The tile counts in days and hours until 24 hours before midnight, then in seconds. It uses the clock and time zone of the Symcon server. The status variables still belong to the Santa Tracker.
 
@@ -110,6 +115,7 @@ SANTA_Refresh(12345);
 | It does not snow | Check whether reduced motion is enabled on the display device. |
 | There are no fireworks | Check that "Fireworks" is switched on and whether reduced motion is enabled on the display device. |
 | The New Year countdown does not appear | Check that "Show a New Year countdown after Christmas" is switched on and that the date set in "Show from" has been reached. |
+| The skyline appears instead of your own image | See the note below the image selection: the image is missing, larger than 2 MB or in an unsuitable format, for example HEIC from an iPhone. |
 | The preview does not start | Open the tile in the visualization first, then press the button. |
 | The maximized tile only shows a list | The map is only available there from Symcon 9.1. |
 
