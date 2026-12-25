@@ -41,6 +41,7 @@ class SantaTracker extends IPSModuleStrict
         $this->RegisterPropertyString('CustomArrival', '{"hour":18,"minute":0,"second":0}');
         $this->RegisterPropertyBoolean('ShowSnow', false);
         $this->RegisterPropertyBoolean('CreateVariables', false);
+        $this->RegisterPropertyBoolean('CreateNewYearVariables', false);
         $this->RegisterPropertyBoolean('NewYear', false);
         $this->RegisterPropertyInteger('NewYearStyle', 0);
         $this->RegisterPropertyInteger('NewYearStart', 26);
@@ -147,6 +148,13 @@ class SantaTracker extends IPSModuleStrict
         $this->MaintainVariable('Arrival', $this->Translate('Arrival'), VARIABLETYPE_INTEGER, '~UnixTimestamp', 2, $keep);
         $this->MaintainVariable('Distance', $this->Translate('Distance (km)'), VARIABLETYPE_INTEGER, '', 3, $keep);
 
+        $keepNewYear = $this->ReadPropertyBoolean('CreateNewYearVariables');
+        $this->MaintainVariable('NewYearCountdown', $this->Translate('Time until New Year'), VARIABLETYPE_STRING, '', 4, $keepNewYear);
+        $this->MaintainVariable('NewYearDays', $this->Translate('New Year: days'), VARIABLETYPE_INTEGER, '', 5, $keepNewYear);
+        $this->MaintainVariable('NewYearHours', $this->Translate('New Year: hours'), VARIABLETYPE_INTEGER, '', 6, $keepNewYear);
+        $this->MaintainVariable('NewYearMinutes', $this->Translate('New Year: minutes'), VARIABLETYPE_INTEGER, '', 7, $keepNewYear);
+        $this->MaintainVariable('NewYearDate', $this->Translate('New Year'), VARIABLETYPE_INTEGER, '~UnixTimestamp', 8, $keepNewYear);
+
         $this->UpdateReferences();
 
         // Vor KR_READY ist die Location-Instanz evtl. noch nicht verfügbar
@@ -157,7 +165,8 @@ class SantaTracker extends IPSModuleStrict
 
         $this->UpdateMessages();
 
-        $this->SetTimerInterval('Variables', $keep ? 60 * 1000 : 0);
+        // Sind Variablen angelegt, stellt UpdateVariables den Timer auf die nächste volle Minute
+        $this->SetTimerInterval('Variables', 0);
         $this->SetTimerInterval('Refresh', self::REFRESH_INTERVAL);
         $this->UpdateHome();
     }
@@ -190,12 +199,24 @@ class SantaTracker extends IPSModuleStrict
 
     public function UpdateVariables(): void
     {
-        if (!$this->ReadPropertyBoolean('CreateVariables')) {
-            return;
-        }
         $now = time();
-        $schedule = $this->GetSchedule($now);
-        $position = $this->GetPosition($schedule, $now);
+        $santa = $this->ReadPropertyBoolean('CreateVariables');
+        $newYear = $this->ReadPropertyBoolean('CreateNewYearVariables');
+        if ($santa) {
+            $this->UpdateSantaVariables($now);
+        }
+        if ($newYear) {
+            $this->UpdateNewYearVariables($now);
+        }
+        if ($santa || $newYear) {
+            $this->SetTimerInterval('Variables', (60 - time() % 60) * 1000);
+        }
+    }
+
+    private function UpdateSantaVariables(int $Now): void
+    {
+        $schedule = $this->GetSchedule($Now);
+        $position = $this->GetPosition($schedule, $Now);
 
         $this->SetValueIfChanged('Position', $position['name']);
         if ($schedule['home'] !== null) {
@@ -205,6 +226,36 @@ class SantaTracker extends IPSModuleStrict
                 self::Distance($position['latitude'], $position['longitude'], $home['latitude'], $home['longitude'])
             ));
         }
+    }
+
+    /** Zählt das ganze Jahr bis zum nächsten Neujahr. Solange der Neujahrsgruß gilt, bleiben die Werte auf 0. */
+    private function UpdateNewYearVariables(int $Now): void
+    {
+        $year = (int) date('Y', $Now);
+        if ($Now >= mktime(0, 0, 0, 1, $this->ReadPropertyInteger('NewYearEnd') + 1, $year)) {
+            $year++;
+        }
+        $date = mktime(0, 0, 0, 1, 1, $year);
+        // Angefangene Minuten zählen mit, 0 steht erst ab Mitternacht da
+        $total = max(0, (int) ceil(($date - $Now) / 60));
+        $days = intdiv($total, 24 * 60);
+        $hours = intdiv($total, 60) % 24;
+        $minutes = $total % 60;
+
+        if ($total === 0) {
+            $text = $this->Translate('Happy New Year');
+        } elseif ($days > 0) {
+            $text = sprintf($this->Translate($days === 1 ? '%d day %d h %d min' : '%d days %d h %d min'), $days, $hours, $minutes);
+        } elseif ($hours > 0) {
+            $text = sprintf($this->Translate('%d h %d min'), $hours, $minutes);
+        } else {
+            $text = sprintf($this->Translate('%d min'), $minutes);
+        }
+        $this->SetValueIfChanged('NewYearCountdown', $text);
+        $this->SetValueIfChanged('NewYearDays', $days);
+        $this->SetValueIfChanged('NewYearHours', $hours);
+        $this->SetValueIfChanged('NewYearMinutes', $minutes);
+        $this->SetValueIfChanged('NewYearDate', $date);
     }
 
     /** Verknüpft das eigene Bild mit der Instanz, damit Symcon vor dem Löschen darauf hinweisen kann. */

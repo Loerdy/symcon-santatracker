@@ -49,6 +49,7 @@ In Module Control, click "+" and add `https://github.com/Loerdy/symcon-santatrac
 | Arrival at home on Christmas Eve | 18:00 | Your preferred time. Only visible with "Own time". Times before 12:00 noon refer to the night before December 25. |
 | Let it snow on the tile | off | Snow falls over the tile. Not shown on devices with reduced motion enabled. |
 | Create variables | off | Creates three variables, see [Status variables](#6-status-variables). |
+| Create variables for New Year | off | Creates five variables with the time until New Year, see [Status variables](#6-status-variables). Also works without the New Year countdown in the tile. |
 | Show a New Year countdown after Christmas | off | The tile switches to the New Year countdown and back again by itself. The following settings are only visible when this is on. |
 | Design | New Year wave | See [New Year countdown](#new-year-countdown) |
 | Image | none | Media object with your image (JPEG, PNG, GIF or WebP up to 2 MB). Only visible with "Own image". |
@@ -66,13 +67,27 @@ In Module Control, click "+" and add `https://github.com/Loerdy/symcon-santatrac
 
 ## 6. Status variables
 
-The variables only exist while "Create variables" is switched on. They are updated every minute and deleted when you switch the option off.
+The variables only exist while the respective setting is switched on. They are updated at every full minute and deleted when you switch the setting off.
+
+**Create variables**
 
 | Ident | Name | Type | Description |
 | --- | --- | --- | --- |
 | Position | Location | String | Current or next place |
 | Arrival | Arrival | Integer | Arrival at your home as a timestamp |
 | Distance | Distance (km) | Integer | Distance to your home |
+
+**Create variables for New Year**
+
+| Ident | Name | Type | Description |
+| --- | --- | --- | --- |
+| NewYearCountdown | Time until New Year | String | Remaining time as text, e.g. "6 days 3 h 12 min" |
+| NewYearDays | New Year: days | Integer | Full days until New Year |
+| NewYearHours | New Year: hours | Integer | Remaining hours, 0 to 23 |
+| NewYearMinutes | New Year: minutes | Integer | Remaining minutes, 0 to 59 |
+| NewYearDate | New Year | Integer | New Year, midnight, as a timestamp |
+
+The countdown runs all year. From midnight, days, hours and minutes are 0 and the text reads "Happy New Year". This lasts until the end of the New Year greeting, then the countdown to the next New Year begins.
 
 ## 7. Visualization
 
@@ -91,7 +106,7 @@ The tile adapts to its size. In large views from about 900 × 500 pixels, the te
 
 **Setting up your own image:** Add a media object of type image to the object tree and upload the photo. Then choose "Own image" in the instance and select the media object. The image fills the whole tile, and the edges are cropped depending on its shape. About 1600 pixels in width are enough for wall panels. If you replace the image in the media object, the tile updates by itself.
 
-The tile counts in days and hours until 24 hours before midnight, then in seconds. It uses the clock and time zone of the Symcon server. The status variables still belong to the Santa Tracker.
+The tile counts in days and hours until 24 hours before midnight, then in seconds. It uses the clock and time zone of the Symcon server.
 
 Use "Preview the turn of the year" in the instance configuration to see New Year's Eve in advance. The preview runs for one minute in every open tile: 20 seconds of time lapse from the morning of New Year's Eve, 15 seconds of countdown and 25 seconds of New Year. The tile then switches back by itself. If switching to the world map is enabled, the preview starts with this moment in real time. It uses the saved settings, and the New Year countdown does not have to be switched on.
 
@@ -101,7 +116,7 @@ Use "Preview the turn of the year" in the instance configuration to see New Year
 Updates the tile and the variables. Also used by the timer.
 
 `void SANTA_UpdateVariables(int $InstanceID)`
-Updates the status variables if they exist. Also used by the timer.
+Updates all existing status variables. Also used by the timer.
 
 ```php
 SANTA_Refresh(12345);

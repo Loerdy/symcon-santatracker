@@ -48,6 +48,11 @@
         },
         {
             "type": "CheckBox",
+            "name": "CreateNewYearVariables",
+            "caption": "Create variables for New Year (days, hours, minutes)"
+        },
+        {
+            "type": "CheckBox",
             "name": "NewYear",
             "caption": "Show a New Year countdown after Christmas",
             "onChange": "IPS_RequestAction($id, 'NewYearForm', json_encode([$NewYear, $NewYearStyle]));"

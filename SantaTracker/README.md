@@ -49,6 +49,7 @@ In Module Control über „+“ die Adresse `https://github.com/Loerdy/symcon-sa
 | Ankunft bei uns an Heiligabend | 18:00 Uhr | Wunschzeit. Nur sichtbar bei „Eigene Uhrzeit“. Zeiten vor 12 Uhr gelten für die Nacht zum 25. Dezember. |
 | Schnee auf der Kachel rieseln lassen | aus | Schneefall über der Kachel. Entfällt auf Geräten, auf denen Animationen reduziert sind. |
 | Variablen anlegen | aus | Legt drei Variablen an, siehe [Statusvariablen](#6-statusvariablen). |
+| Variablen für Neujahr anlegen | aus | Legt fünf Variablen mit der Zeit bis Neujahr an, siehe [Statusvariablen](#6-statusvariablen). Funktioniert auch ohne den Neujahrszähler in der Kachel. |
 | Nach Weihnachten Neujahrszähler anzeigen | aus | Die Kachel wechselt selbst zum Neujahrszähler und danach zurück. Die folgenden Einstellungen sind nur dann sichtbar. |
 | Darstellung | Neujahrswelle | Siehe [Neujahrszähler](#neujahrszähler) |
 | Bild | keins | Medienobjekt mit eurem Bild (JPEG, PNG, GIF oder WebP bis 2 MB). Nur sichtbar bei „Eigenes Bild“. |
@@ -66,13 +67,27 @@ In Module Control über „+“ die Adresse `https://github.com/Loerdy/symcon-sa
 
 ## 6. Statusvariablen
 
-Die Variablen entstehen nur, wenn „Variablen anlegen“ eingeschaltet ist. Sie werden jede Minute aktualisiert. Beim Ausschalten werden sie gelöscht.
+Die Variablen entstehen nur, wenn die jeweilige Einstellung eingeschaltet ist. Sie werden zu jeder vollen Minute aktualisiert. Beim Ausschalten werden sie gelöscht.
+
+**Variablen anlegen**
 
 | Ident | Name | Typ | Beschreibung |
 | --- | --- | --- | --- |
 | Position | Ort | String | Aktueller oder nächster Ort |
 | Arrival | Ankunft | Integer | Ankunft bei euch als Zeitstempel |
 | Distance | Entfernung (km) | Integer | Entfernung zu eurem Zuhause |
+
+**Variablen für Neujahr anlegen**
+
+| Ident | Name | Typ | Beschreibung |
+| --- | --- | --- | --- |
+| NewYearCountdown | Zeit bis Neujahr | String | Restzeit als Text, z. B. „6 Tage 3 Std. 12 Min.“ |
+| NewYearDays | Neujahr: Tage | Integer | Volle Tage bis Neujahr |
+| NewYearHours | Neujahr: Stunden | Integer | Restliche Stunden, 0 bis 23 |
+| NewYearMinutes | Neujahr: Minuten | Integer | Restliche Minuten, 0 bis 59 |
+| NewYearDate | Neujahr | Integer | Neujahr, 0 Uhr, als Zeitstempel |
+
+Gezählt wird das ganze Jahr. Ab Mitternacht stehen Tage, Stunden und Minuten auf 0 und der Text lautet „Frohes neues Jahr“. Das bleibt so bis zum Ende des Neujahrsgrußes, danach beginnt der Countdown zum nächsten Neujahr.
 
 ## 7. Visualisierung
 
@@ -91,7 +106,7 @@ Die Kachel passt sich der Größe an. In großen Ansichten ab etwa 900 × 500 Pi
 
 **Eigenes Bild einrichten:** Im Objektbaum über „Objekt hinzufügen“ ein Medienobjekt vom Typ Bild anlegen und das Foto hochladen. Danach in der Instanz „Eigenes Bild“ wählen und das Medienobjekt auswählen. Das Bild füllt die ganze Kachel, die Ränder werden je nach Form abgeschnitten. Für Wandpanels genügen etwa 1600 Pixel Breite. Wird das Bild im Medienobjekt ausgetauscht, aktualisiert sich die Kachel von selbst.
 
-Bis 24 Stunden vor Mitternacht zählt die Kachel in Tagen und Stunden, danach in Sekunden. Maßgeblich sind Uhr und Zeitzone des Symcon-Servers. Die Statusvariablen gehören weiterhin zum Santa Tracker.
+Bis 24 Stunden vor Mitternacht zählt die Kachel in Tagen und Stunden, danach in Sekunden. Maßgeblich sind Uhr und Zeitzone des Symcon-Servers.
 
 Mit „Vorschau des Jahreswechsels starten“ in der Instanzkonfiguration könnt ihr Silvester vorab ansehen. Die Vorschau läuft eine Minute lang in jeder geöffneten Kachel: 20 Sekunden Zeitraffer ab Silvestervormittag, 15 Sekunden Countdown und 25 Sekunden Neujahr. Danach schaltet die Kachel selbst zurück. Ist der Wechsel zur Weltkarte eingeschaltet, zeigt die Vorschau zuerst diesen Moment in Echtzeit. Es gelten die gespeicherten Einstellungen, der Neujahrszähler muss dafür nicht eingeschaltet sein.
 
@@ -101,7 +116,7 @@ Mit „Vorschau des Jahreswechsels starten“ in der Instanzkonfiguration könnt
 Aktualisiert Kachel und Variablen. Wird auch vom Timer verwendet.
 
 `void SANTA_UpdateVariables(int $InstanzID)`
-Aktualisiert die Statusvariablen, sofern sie angelegt sind. Wird auch vom Timer verwendet.
+Aktualisiert alle angelegten Statusvariablen. Wird auch vom Timer verwendet.
 
 ```php
 SANTA_Refresh(12345);
