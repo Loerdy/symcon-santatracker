@@ -84,6 +84,8 @@ Die Kachel passt sich der Größe an. In großen Ansichten ab etwa 900 × 500 Pi
 
 Bis 24 Stunden vor Mitternacht zählt die Kachel in Tagen und Stunden, danach in Sekunden. Maßgeblich sind Uhr und Zeitzone des Symcon-Servers. Die Statusvariablen gehören weiterhin zum Santa Tracker.
 
+Mit „Vorschau des Jahreswechsels starten“ in der Instanzkonfiguration könnt ihr Silvester vorab ansehen. Die Vorschau läuft eine Minute lang in jeder geöffneten Kachel: 20 Sekunden Zeitraffer ab Silvestervormittag, 15 Sekunden Countdown und 25 Sekunden Neujahr. Danach schaltet die Kachel selbst zurück. Es gelten die gespeicherten Einstellungen, der Neujahrszähler muss dafür nicht eingeschaltet sein.
+
 ## 8. PHP-Befehle
 
 `void SANTA_Refresh(int $InstanzID)`

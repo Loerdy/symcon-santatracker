@@ -115,7 +115,17 @@
             "caption": "Fireworks"
         }
     ],
-    "actions": [],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Preview the turn of the year",
+            "onClick": "IPS_RequestAction($id, 'NewYearPreview', true);"
+        },
+        {
+            "type": "Label",
+            "caption": "The preview runs for one minute in every open tile, using the saved settings."
+        }
+    ],
     "status": [
         {
             "code": 201,

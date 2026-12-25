@@ -85,6 +85,8 @@ The tile adapts to its size. In large views from about 900 × 500 pixels, the te
 
 The tile counts in days and hours until 24 hours before midnight, then in seconds. It uses the clock and time zone of the Symcon server. The status variables still belong to the Santa Tracker.
 
+Use "Preview the turn of the year" in the instance configuration to see New Year's Eve in advance. The preview runs for one minute in every open tile: 20 seconds of time lapse from the morning of New Year's Eve, 15 seconds of countdown and 25 seconds of New Year. The tile then switches back by itself. It uses the saved settings, and the New Year countdown does not have to be switched on.
+
 ## 8. PHP functions
 
 `void SANTA_Refresh(int $InstanceID)`

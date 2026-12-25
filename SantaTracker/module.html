@@ -97,6 +97,19 @@
         text-shadow: 0 1px 6px #0b1a33;
     }
 
+    #preview {
+        position: absolute;
+        top: .6em;
+        left: .6em;
+        z-index: 3;
+        padding: .15em .6em;
+        border-radius: .4em;
+        background: #ffcf6b;
+        color: #0b1a33;
+        font-size: .85em;
+        font-weight: 700;
+    }
+
     #santa.skyline #count {
         justify-content: flex-start;
         padding-top: 6vh;
@@ -276,6 +289,7 @@
             <div class="small" id="homeDetail"></div>
         </div>
     </div>
+    <div id="preview" hidden></div>
     <canvas id="sparks" hidden></canvas>
     <canvas id="snow" hidden></canvas>
 </div>
@@ -288,15 +302,45 @@
     const tr = text => typeof translate === 'function' ? translate(text) : text;
     const nf = new Intl.NumberFormat(document.documentElement.lang || navigator.language);
     const compact = new Intl.NumberFormat(document.documentElement.lang || navigator.language, { notation: 'compact', maximumFractionDigits: 1 });
-    let data = null, clockOffset = 0;
+    let data = null, clockOffset = 0, previewStart = null, tickTimer = 0;
 
     // Wird von Symcon bei UpdateVisualizationValue aufgerufen
     function handleMessage(message) {
         data = typeof message === 'string' ? JSON.parse(message) : message;
         // Die Uhr des Servers zählt, nicht die des Wandpanels
         clockOffset = data.now - Date.now() / 1000;
+        previewStart = data.preview ? performance.now() : null;
         preparePlaces();
-        render();
+        tick();
+    }
+
+    // Vorschau in Sekunden: Silvester ab 10:30 Uhr im Zeitraffer, dann die letzten Sekunden und das Feuerwerk in Echtzeit
+    const PREVIEW = { from: 13.5 * 3600, lapse: 20, final: 15, after: 25 };
+
+    function previewElapsed() {
+        return previewStart === null ? null : (performance.now() - previewStart) / 1000;
+    }
+
+    function isLapse() {
+        const elapsed = previewElapsed();
+        return elapsed !== null && elapsed < PREVIEW.lapse;
+    }
+
+    function currentTime() {
+        const elapsed = previewElapsed();
+        if (elapsed === null || elapsed >= PREVIEW.lapse + PREVIEW.final + PREVIEW.after) {
+            if (elapsed !== null) endPreview();
+            return Date.now() / 1000 + clockOffset;
+        }
+        const start = data.newYear.at - PREVIEW.final;
+        if (elapsed >= PREVIEW.lapse) return start + elapsed - PREVIEW.lapse;
+        return start - (PREVIEW.from - PREVIEW.final) * (1 - elapsed / PREVIEW.lapse);
+    }
+
+    function endPreview() {
+        previewStart = null;
+        // Ist der Neujahrszähler ausgeschaltet, bleibt danach nur der Santa Tracker
+        if (!data.newYearEnabled) data.newYear = null;
     }
 
     function vector(lat, lng) {
@@ -546,8 +590,8 @@
             const following = next && sameTime(next.at)[0];
             writeWave(current[0], following, left);
             const home = data.home, start = home ? { lat: home.latitude, lng: home.longitude } : { lat: 20, lng: 10 };
-            // Um Mitternacht und danach bleibt die Karte beim Zuhause
-            const focus = current.length && next && left > 60 ? current[0] : start;
+            // Um Mitternacht, danach und im Zeitraffer bleibt die Karte beim Zuhause
+            const focus = current.length && next && left > 60 && !isLapse() ? current[0] : start;
             drawMap(focus, {
                 points: places.map(place => ({ lat: place.lat, lng: place.lng, done: place.at <= now })),
                 current: next ? current.slice(0, 12) : []
@@ -813,7 +857,9 @@
 
     function render() {
         if (!data) return;
-        const now = Date.now() / 1000 + clockOffset, newYear = data.newYear;
+        const now = currentTime(), newYear = data.newYear;
+        el('preview').hidden = previewStart === null;
+        text('preview', tr('Preview'));
         const active = Boolean(newYear) && now >= newYear.from && now < newYear.to;
         document.documentElement.classList.toggle('newyear', active);
         STYLES.forEach((name, index) => root.classList.toggle(name, active && newYear.style === index));
@@ -836,12 +882,12 @@
 
     // Kurz nach jedem Sekundenwechsel zeichnen, damit der Countdown keine Sekunde überspringt
     function tick() {
+        clearTimeout(tickTimer);
         render();
-        const elapsed = (Date.now() + clockOffset * 1000) % 1000;
-        setTimeout(tick, 1020 - elapsed);
+        const elapsed = currentTime() % 1 * 1000;
+        tickTimer = setTimeout(tick, isLapse() ? 150 : 1020 - elapsed);
     }
 
     handleMessage("%PAYLOAD%");
     window.addEventListener('resize', render);
-    tick();
 </script>

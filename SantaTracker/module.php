@@ -87,7 +87,7 @@ class SantaTracker extends IPSModuleStrict
 
     public function RequestAction(string $Ident, mixed $Value): void
     {
-        // Nur das Formular anpassen, gespeichert wird erst beim Übernehmen
+        // Außer der Vorschau passt hier alles nur das Formular an, gespeichert wird erst beim Übernehmen
         switch ($Ident) {
             case 'UseSystemLocation':
                 $this->UpdateFormField('Location', 'visible', !$Value);
@@ -99,6 +99,10 @@ class SantaTracker extends IPSModuleStrict
                 foreach (self::NEW_YEAR_FIELDS as $field) {
                     $this->UpdateFormField($field, 'visible', $Value);
                 }
+                break;
+            case 'NewYearPreview':
+                // Läuft nur in den gerade geöffneten Kacheln, die danach selbst zurückschalten
+                $this->UpdateVisualizationValue($this->GetPayload(time(), true));
                 break;
             default:
                 throw new Exception('Invalid Ident');
@@ -204,7 +208,7 @@ class SantaTracker extends IPSModuleStrict
         $this->UpdateVisualizationValue($this->GetPayload(time()));
     }
 
-    private function GetPayload(int $Now): string
+    private function GetPayload(int $Now, bool $Preview = false): string
     {
         $schedule = $this->GetSchedule($Now);
         return json_encode([
@@ -215,16 +219,16 @@ class SantaTracker extends IPSModuleStrict
             'stops'    => $schedule['stops'],
             'home'     => $schedule['home'],
             'snow'     => $this->ReadPropertyBoolean('ShowSnow'),
-            'newYear'  => $this->GetNewYear($Now, $schedule['end'], count($schedule['stops']))
+            // Die Vorschau funktioniert auch, solange der Neujahrszähler ausgeschaltet ist
+            'newYear'  => $Preview || $this->ReadPropertyBoolean('NewYear') ? $this->GetNewYear($Now, $schedule['end'], count($schedule['stops'])) : null,
+            'newYearEnabled' => $this->ReadPropertyBoolean('NewYear'),
+            'preview'        => $Preview
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
     }
 
-    /** Daten für den Neujahrszähler; null, wenn er ausgeschaltet ist. Das Umschalten übernimmt die Kachel selbst. */
-    private function GetNewYear(int $Now, int $SantaEnd, int $StopCount): ?array
+    /** Daten für den Neujahrszähler. Das Umschalten übernimmt die Kachel selbst. */
+    private function GetNewYear(int $Now, int $SantaEnd, int $StopCount): array
     {
-        if (!$this->ReadPropertyBoolean('NewYear')) {
-            return null;
-        }
         // Anfang Januar gilt noch der gerade vergangene Jahreswechsel
         $january = (int) date('n', $Now) === 1;
         $year = (int) date('Y', $Now) + ($january ? 0 : 1);
