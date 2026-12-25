@@ -15,6 +15,7 @@ Zeigt in einer Kachel, wo der Weihnachtsmann gerade ist und wann er bei euch vor
 7. [Visualisierung](#7-visualisierung)
 8. [PHP-Befehle](#8-php-befehle)
 9. [Fehlerbehebung](#9-fehlerbehebung)
+10. [Datenquellen und Lizenz](#10-datenquellen-und-lizenz)
 
 ## 1. Funktionsumfang
 
@@ -77,6 +78,8 @@ Die Kachel passt sich der Größe an. In großen Ansichten ab etwa 900 × 500 Pi
 
 ### Neujahrszähler
 
+![Drei Darstellungen des Neujahrszählers: Weltkarte, Skyline und Uhr](../imgs/neujahr.png)
+
 | Darstellung | Beschreibung |
 | --- | --- |
 | Neujahrswelle (Weltkarte) | Die Lichter gehen Ort für Ort an, sobald dort das neue Jahr beginnt. Dazu läuft der Countdown für euer Zuhause. |
@@ -106,4 +109,10 @@ SANTA_Refresh(12345);
 | „Keine Position für Zuhause vorhanden“ | In der Kern-Instanz „Location“ einen Standort eintragen oder in der Instanz eine eigene Position wählen. |
 | Es schneit nicht | Prüfen, ob am Anzeigegerät Animationen reduziert sind. |
 | Das Feuerwerk fehlt | Prüfen, ob „Feuerwerk“ eingeschaltet ist und ob am Anzeigegerät Animationen reduziert sind. |
+| Der Neujahrszähler erscheint nicht | Prüfen, ob „Nach Weihnachten Neujahrszähler anzeigen“ eingeschaltet und das Datum bei „Anzeigen ab“ erreicht ist. |
+| Die Vorschau startet nicht | Zuerst die Kachel in der Visualisierung öffnen, dann den Knopf drücken. |
 | Die maximierte Kachel zeigt nur eine Liste | Die Karte erscheint dort erst ab Symcon 9.1. |
+
+## 10. Datenquellen und Lizenz
+
+Die Route wurde für dieses Modul erstellt, die Geschenkezahlen sind ausgedacht. Orte und Kartenumrisse stammen von [Natural Earth](https://www.naturalearthdata.com) (gemeinfrei). Das Modul steht unter der [MIT-Lizenz](../LICENSE).

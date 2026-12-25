@@ -221,7 +221,7 @@ class SantaTracker extends IPSModuleStrict
             'home'     => $schedule['home'],
             'snow'     => $this->ReadPropertyBoolean('ShowSnow'),
             // Die Vorschau funktioniert auch, solange der Neujahrszähler ausgeschaltet ist
-            'newYear'  => $Preview || $this->ReadPropertyBoolean('NewYear') ? $this->GetNewYear($Now, $schedule['end'], count($schedule['stops'])) : null,
+            'newYear'        => $Preview || $this->ReadPropertyBoolean('NewYear') ? $this->GetNewYear($Now, $schedule['end'], count($schedule['stops'])) : null,
             'newYearEnabled' => $this->ReadPropertyBoolean('NewYear'),
             'preview'        => $Preview
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);

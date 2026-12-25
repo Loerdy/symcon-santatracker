@@ -13,7 +13,19 @@ Live-Kachel für die Kachel-Visualisierung: Sie zeigt an Heiligabend, wo der Wei
 - Ankunftszeit laut Route, bei Dunkelheit oder zu eurer Wunschzeit
 - Außerhalb des Flugs ein Countdown bis zum Start
 - Auf Wunsch rieselnder Schnee
-- Auf Wunsch nach Weihnachten ein Neujahrszähler in drei Darstellungen
+- Auf Wunsch nach Weihnachten ein Neujahrszähler
+
+## Neujahrszähler
+
+Nach Weihnachten wird die Kachel auf Wunsch selbst zum Countdown bis Neujahr und danach wieder zum Santa Tracker.
+
+![Drei Darstellungen des Neujahrszählers: Weltkarte, Skyline und Uhr](imgs/neujahr.png)
+
+- **Neujahrswelle:** Auf der Weltkarte gehen die Lichter Ort für Ort an, sobald dort das neue Jahr beginnt
+- **Skyline:** Großer Countdown über einer Stadt bei Nacht
+- **Uhr:** Aktuelle Uhrzeit mit einem Ring, der sich bis zum Jahreswechsel füllt
+
+Zum Einschalten in der Instanz „Nach Weihnachten Neujahrszähler anzeigen“ anhaken. Mit „Vorschau des Jahreswechsels starten“ könnt ihr Silvester vorab ansehen. Alle Einstellungen stehen in der [Dokumentation des Moduls](SantaTracker/README.md#5-einstellungen).
 
 ## Module
 
@@ -38,6 +50,7 @@ Live-Kachel für die Kachel-Visualisierung: Sie zeigt an Heiligabend, wo der Wei
 ## Datenquellen
 
 - **Route:** Eigene, für dieses Modul erstellte Route mit 400 Orten in 173 Ländern und Gebieten. Sie führt von Ost nach West, sodass der Weihnachtsmann überall am späten Abend ankommt. Die Geschenkezahlen sind ausgedacht.
+- **Zeitzonen:** Jedem Ort der Route ist seine Zeitzone zugeordnet. Für den Neujahrszähler kommen vier Orte dazu, darunter Kiritimati, wo das neue Jahr zuerst beginnt. Die Uhrzeiten berechnet Symcon aus den Zeitzonendaten von PHP.
 - **Orte und Kartenumrisse:** [Natural Earth](https://www.naturalearthdata.com) (gemeinfrei)
 
 Das Modul lädt nichts aus dem Internet und überträgt keine Daten.

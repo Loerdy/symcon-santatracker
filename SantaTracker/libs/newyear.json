@@ -1,241 +1,935 @@
 {
     "zones": {
-        "Pacific/Majuro": [1],
-        "Pacific/Tarawa": [2],
-        "Pacific/Funafuti": [3],
-        "Pacific/Fiji": [4],
-        "Pacific/Auckland": [5, 6, 7],
-        "Pacific/Noumea": [8],
-        "Pacific/Efate": [9],
-        "Australia/Brisbane": [10, 11, 23, 30],
-        "Australia/Broken_Hill": [24],
-        "Australia/Sydney": [25],
-        "Australia/Melbourne": [26],
-        "Australia/Hobart": [27],
-        "Australia/Adelaide": [28],
-        "Australia/Darwin": [29, 31],
-        "Australia/Perth": [43, 70],
-        "Pacific/Guadalcanal": [12, 13],
-        "Asia/Kamchatka": [14],
-        "Asia/Magadan": [15],
-        "Asia/Sakhalin": [16, 17],
-        "Asia/Vladivostok": [36, 37],
-        "Asia/Yakutsk": [54, 55, 56, 57],
-        "Asia/Chita": [58],
-        "Asia/Irkutsk": [88, 89],
-        "Asia/Krasnoyarsk": [90, 91, 110],
-        "Asia/Novosibirsk": [109],
-        "Asia/Omsk": [112],
-        "Asia/Yekaterinburg": [111, 136],
-        "Europe/Samara": [138],
-        "Europe/Astrakhan": [163],
-        "Europe/Moscow": [137, 164, 165, 166, 167, 168, 169, 171],
-        "Asia/Tokyo": [18, 33, 34, 35, 39],
-        "Pacific/Guam": [19],
-        "Asia/Jayapura": [20, 40, 41],
-        "Asia/Makassar": [44, 67, 68],
-        "Asia/Jakarta": [69, 71, 72, 73, 98],
-        "Pacific/Port_Moresby": [21, 22],
-        "Pacific/Palau": [32],
-        "Asia/Seoul": [38],
-        "Asia/Dili": [42],
-        "Asia/Manila": [45, 46, 47, 48],
-        "Asia/Taipei": [49],
-        "Asia/Shanghai": [50, 51, 53, 59, 60, 61, 62, 63, 64, 81, 82, 83, 84, 85, 86, 92, 93, 105, 106, 107, 115],
-        "Asia/Pyongyang": [52],
-        "Asia/Brunei": [65],
-        "Asia/Kuala_Lumpur": [66, 75],
-        "Asia/Singapore": [74],
-        "Asia/Bangkok": [76, 97],
-        "Asia/Phnom_Penh": [77],
-        "Asia/Ho_Chi_Minh": [78, 80],
-        "Asia/Vientiane": [79],
-        "Asia/Ulaanbaatar": [87],
-        "Asia/Dhaka": [94],
-        "Asia/Yangon": [95, 96],
-        "Asia/Kolkata": [99, 100, 101, 102, 118, 119, 120, 121, 122, 123, 124],
-        "Asia/Kathmandu": [103],
-        "Asia/Thimphu": [104],
-        "Asia/Almaty": [108, 113],
-        "Asia/Qyzylorda": [134],
-        "Asia/Qostanay": [135],
-        "Asia/Aqtobe": [139],
-        "Asia/Bishkek": [114],
-        "Asia/Karachi": [116, 117, 127, 128],
-        "Asia/Colombo": [125],
-        "Indian/Maldives": [126],
-        "Asia/Kabul": [129, 130],
-        "Asia/Dushanbe": [131],
-        "Asia/Ashgabat": [132, 141],
-        "Asia/Tashkent": [133, 140],
-        "Asia/Tehran": [142, 143],
-        "Asia/Qatar": [144],
-        "Asia/Dubai": [145],
-        "Asia/Muscat": [146],
-        "Indian/Mahe": [147],
-        "Indian/Mauritius": [148],
-        "Indian/Antananarivo": [149, 150, 151],
-        "Indian/Comoro": [152],
-        "Africa/Mogadishu": [153, 154],
-        "Africa/Djibouti": [155],
-        "Asia/Aden": [156],
-        "Asia/Riyadh": [157, 178, 179],
-        "Asia/Kuwait": [158],
-        "Asia/Baghdad": [159],
-        "Asia/Baku": [160],
-        "Asia/Yerevan": [161],
-        "Asia/Tbilisi": [162],
-        "Europe/Kiev": [170],
-        "Europe/Istanbul": [172],
-        "Asia/Nicosia": [173],
-        "Asia/Damascus": [174],
-        "Asia/Jerusalem": [175],
-        "Africa/Cairo": [176, 177],
-        "Africa/Khartoum": [180, 181, 205],
-        "Africa/Asmara": [182],
-        "Africa/Addis_Ababa": [183],
-        "Africa/Nairobi": [184],
-        "Africa/Kampala": [185],
-        "Africa/Kigali": [186],
-        "Africa/Dar_es_Salaam": [187, 188],
-        "Africa/Maputo": [189, 192, 193],
-        "Africa/Blantyre": [190],
-        "Africa/Harare": [191],
-        "Africa/Johannesburg": [194, 195, 196, 197, 198, 246],
-        "Africa/Gaborone": [199],
-        "Africa/Lusaka": [200],
-        "Africa/Lubumbashi": [201, 202, 203, 204],
-        "Africa/Kinshasa": [240, 241],
-        "Africa/Ndjamena": [206, 237],
-        "Africa/Tripoli": [207, 208, 235, 236],
-        "Europe/Athens": [209],
-        "Europe/Sofia": [210],
-        "Europe/Belgrade": [211],
-        "Europe/Bucharest": [212],
-        "Europe/Chisinau": [213],
-        "Europe/Warsaw": [214],
-        "Europe/Minsk": [215],
-        "Europe/Riga": [216],
-        "Europe/Helsinki": [217],
-        "Europe/Stockholm": [218, 220],
-        "Europe/Oslo": [219, 221],
-        "Europe/Copenhagen": [222],
-        "Europe/Berlin": [223, 225, 260, 261],
-        "Europe/Prague": [224],
-        "Europe/Vienna": [226],
-        "Europe/Budapest": [227],
-        "Europe/Zagreb": [228],
-        "Europe/Sarajevo": [229],
-        "Europe/Tirane": [230],
-        "Europe/San_Marino": [231],
-        "Europe/Rome": [232],
-        "Africa/Tunis": [233],
-        "Europe/Malta": [234],
-        "Africa/Douala": [238],
-        "Africa/Bangui": [239],
-        "Africa/Luanda": [242, 243, 244],
-        "Africa/Windhoek": [245],
-        "Africa/Libreville": [247],
-        "Africa/Sao_Tome": [248],
-        "Africa/Malabo": [249],
-        "Africa/Lagos": [250, 251],
-        "Africa/Niamey": [252, 253],
-        "Africa/Algiers": [254, 255, 256],
-        "Europe/Andorra": [257],
-        "Europe/Monaco": [258],
-        "Europe/Zurich": [259],
-        "Europe/Brussels": [262],
-        "Europe/Paris": [263],
-        "Europe/London": [264],
-        "Europe/Dublin": [265],
-        "Europe/Madrid": [266],
-        "Europe/Lisbon": [267],
-        "Atlantic/Madeira": [284],
-        "Atlantic/Azores": [286],
-        "Africa/Casablanca": [268, 269],
-        "Africa/El_Aaiun": [270, 283],
-        "Africa/Bamako": [271, 273, 279],
-        "Africa/Ouagadougou": [272],
-        "Africa/Abidjan": [274, 275],
-        "Africa/Accra": [276],
-        "Africa/Monrovia": [277],
-        "Africa/Conakry": [278],
-        "Africa/Bissau": [280],
-        "Africa/Dakar": [281],
-        "Africa/Nouakchott": [282],
-        "Atlantic/Cape_Verde": [285],
-        "Atlantic/Reykjavik": [287],
-        "America/Fortaleza": [288, 292],
-        "America/Recife": [289, 291],
-        "America/Bahia": [290, 295],
-        "America/Belem": [293, 294],
-        "America/Sao_Paulo": [296, 297, 298, 299],
-        "America/Santarem": [306],
-        "America/Campo_Grande": [303],
-        "America/Cuiaba": [304, 305],
-        "America/Boa_Vista": [319],
-        "America/Manaus": [320],
-        "America/Porto_Velho": [321, 322],
-        "America/Rio_Branco": [323],
-        "America/Montevideo": [300],
-        "America/Argentina/Buenos_Aires": [301, 326, 327, 328, 329, 330],
-        "America/Asuncion": [302],
-        "America/Paramaribo": [307],
-        "America/Guyana": [308],
-        "America/Barbados": [309],
-        "America/St_Johns": [310],
-        "America/Halifax": [311],
-        "America/Toronto": [352, 354],
-        "America/Winnipeg": [373],
-        "America/Regina": [375],
-        "America/Edmonton": [389, 390, 391],
-        "America/Dawson_Creek": [392],
-        "Atlantic/Bermuda": [312],
-        "America/Santo_Domingo": [313],
-        "America/Antigua": [314],
-        "America/Dominica": [315],
-        "America/Port_of_Spain": [316],
-        "America/Caracas": [317, 318, 345],
-        "America/La_Paz": [324, 325],
-        "America/Punta_Arenas": [331],
-        "America/Santiago": [332, 333, 334, 335],
-        "America/Lima": [336, 337, 338, 339, 340],
-        "America/Guayaquil": [341],
-        "America/Bogota": [342, 344],
-        "America/Panama": [343],
-        "America/Port-au-Prince": [346],
-        "America/Jamaica": [347],
-        "America/Nassau": [348],
-        "America/New_York": [349, 350, 351, 353, 356, 357, 358],
-        "America/Chicago": [355, 368, 369, 370, 371, 372, 374, 378],
-        "America/Denver": [376, 377, 379, 387],
-        "America/Boise": [388],
-        "America/Phoenix": [385],
-        "America/Los_Angeles": [386, 393, 394],
-        "America/Juneau": [395],
-        "America/Anchorage": [396],
-        "Pacific/Honolulu": [398],
-        "America/Havana": [359],
-        "America/Merida": [360],
-        "America/Mexico_City": [366, 367, 382],
-        "America/Monterrey": [383],
-        "America/Chihuahua": [380],
-        "America/Mazatlan": [381],
-        "America/Hermosillo": [384],
-        "America/Belize": [361],
-        "America/El_Salvador": [362],
-        "America/Tegucigalpa": [363],
-        "America/Managua": [364],
-        "America/Costa_Rica": [365],
-        "Pacific/Tahiti": [397],
-        "Pacific/Apia": [399],
-        "Pacific/Tongatapu": [400]
+        "Pacific/Majuro": [
+            1
+        ],
+        "Pacific/Tarawa": [
+            2
+        ],
+        "Pacific/Funafuti": [
+            3
+        ],
+        "Pacific/Fiji": [
+            4
+        ],
+        "Pacific/Auckland": [
+            5,
+            6,
+            7
+        ],
+        "Pacific/Noumea": [
+            8
+        ],
+        "Pacific/Efate": [
+            9
+        ],
+        "Australia/Brisbane": [
+            10,
+            11,
+            23,
+            30
+        ],
+        "Australia/Broken_Hill": [
+            24
+        ],
+        "Australia/Sydney": [
+            25
+        ],
+        "Australia/Melbourne": [
+            26
+        ],
+        "Australia/Hobart": [
+            27
+        ],
+        "Australia/Adelaide": [
+            28
+        ],
+        "Australia/Darwin": [
+            29,
+            31
+        ],
+        "Australia/Perth": [
+            43,
+            70
+        ],
+        "Pacific/Guadalcanal": [
+            12,
+            13
+        ],
+        "Asia/Kamchatka": [
+            14
+        ],
+        "Asia/Magadan": [
+            15
+        ],
+        "Asia/Sakhalin": [
+            16,
+            17
+        ],
+        "Asia/Vladivostok": [
+            36,
+            37
+        ],
+        "Asia/Yakutsk": [
+            54,
+            55,
+            56,
+            57
+        ],
+        "Asia/Chita": [
+            58
+        ],
+        "Asia/Irkutsk": [
+            88,
+            89
+        ],
+        "Asia/Krasnoyarsk": [
+            90,
+            91,
+            110
+        ],
+        "Asia/Novosibirsk": [
+            109
+        ],
+        "Asia/Omsk": [
+            112
+        ],
+        "Asia/Yekaterinburg": [
+            111,
+            136
+        ],
+        "Europe/Samara": [
+            138
+        ],
+        "Europe/Astrakhan": [
+            163
+        ],
+        "Europe/Moscow": [
+            137,
+            164,
+            165,
+            166,
+            167,
+            168,
+            169,
+            171
+        ],
+        "Asia/Tokyo": [
+            18,
+            33,
+            34,
+            35,
+            39
+        ],
+        "Pacific/Guam": [
+            19
+        ],
+        "Asia/Jayapura": [
+            20,
+            40,
+            41
+        ],
+        "Asia/Makassar": [
+            44,
+            67,
+            68
+        ],
+        "Asia/Jakarta": [
+            69,
+            71,
+            72,
+            73,
+            98
+        ],
+        "Pacific/Port_Moresby": [
+            21,
+            22
+        ],
+        "Pacific/Palau": [
+            32
+        ],
+        "Asia/Seoul": [
+            38
+        ],
+        "Asia/Dili": [
+            42
+        ],
+        "Asia/Manila": [
+            45,
+            46,
+            47,
+            48
+        ],
+        "Asia/Taipei": [
+            49
+        ],
+        "Asia/Shanghai": [
+            50,
+            51,
+            53,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            92,
+            93,
+            105,
+            106,
+            107,
+            115
+        ],
+        "Asia/Pyongyang": [
+            52
+        ],
+        "Asia/Brunei": [
+            65
+        ],
+        "Asia/Kuala_Lumpur": [
+            66,
+            75
+        ],
+        "Asia/Singapore": [
+            74
+        ],
+        "Asia/Bangkok": [
+            76,
+            97
+        ],
+        "Asia/Phnom_Penh": [
+            77
+        ],
+        "Asia/Ho_Chi_Minh": [
+            78,
+            80
+        ],
+        "Asia/Vientiane": [
+            79
+        ],
+        "Asia/Ulaanbaatar": [
+            87
+        ],
+        "Asia/Dhaka": [
+            94
+        ],
+        "Asia/Yangon": [
+            95,
+            96
+        ],
+        "Asia/Kolkata": [
+            99,
+            100,
+            101,
+            102,
+            118,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124
+        ],
+        "Asia/Kathmandu": [
+            103
+        ],
+        "Asia/Thimphu": [
+            104
+        ],
+        "Asia/Almaty": [
+            108,
+            113
+        ],
+        "Asia/Qyzylorda": [
+            134
+        ],
+        "Asia/Qostanay": [
+            135
+        ],
+        "Asia/Aqtobe": [
+            139
+        ],
+        "Asia/Bishkek": [
+            114
+        ],
+        "Asia/Karachi": [
+            116,
+            117,
+            127,
+            128
+        ],
+        "Asia/Colombo": [
+            125
+        ],
+        "Indian/Maldives": [
+            126
+        ],
+        "Asia/Kabul": [
+            129,
+            130
+        ],
+        "Asia/Dushanbe": [
+            131
+        ],
+        "Asia/Ashgabat": [
+            132,
+            141
+        ],
+        "Asia/Tashkent": [
+            133,
+            140
+        ],
+        "Asia/Tehran": [
+            142,
+            143
+        ],
+        "Asia/Qatar": [
+            144
+        ],
+        "Asia/Dubai": [
+            145
+        ],
+        "Asia/Muscat": [
+            146
+        ],
+        "Indian/Mahe": [
+            147
+        ],
+        "Indian/Mauritius": [
+            148
+        ],
+        "Indian/Antananarivo": [
+            149,
+            150,
+            151
+        ],
+        "Indian/Comoro": [
+            152
+        ],
+        "Africa/Mogadishu": [
+            153,
+            154
+        ],
+        "Africa/Djibouti": [
+            155
+        ],
+        "Asia/Aden": [
+            156
+        ],
+        "Asia/Riyadh": [
+            157,
+            178,
+            179
+        ],
+        "Asia/Kuwait": [
+            158
+        ],
+        "Asia/Baghdad": [
+            159
+        ],
+        "Asia/Baku": [
+            160
+        ],
+        "Asia/Yerevan": [
+            161
+        ],
+        "Asia/Tbilisi": [
+            162
+        ],
+        "Europe/Kiev": [
+            170
+        ],
+        "Europe/Istanbul": [
+            172
+        ],
+        "Asia/Nicosia": [
+            173
+        ],
+        "Asia/Damascus": [
+            174
+        ],
+        "Asia/Jerusalem": [
+            175
+        ],
+        "Africa/Cairo": [
+            176,
+            177
+        ],
+        "Africa/Khartoum": [
+            180,
+            181,
+            205
+        ],
+        "Africa/Asmara": [
+            182
+        ],
+        "Africa/Addis_Ababa": [
+            183
+        ],
+        "Africa/Nairobi": [
+            184
+        ],
+        "Africa/Kampala": [
+            185
+        ],
+        "Africa/Kigali": [
+            186
+        ],
+        "Africa/Dar_es_Salaam": [
+            187,
+            188
+        ],
+        "Africa/Maputo": [
+            189,
+            192,
+            193
+        ],
+        "Africa/Blantyre": [
+            190
+        ],
+        "Africa/Harare": [
+            191
+        ],
+        "Africa/Johannesburg": [
+            194,
+            195,
+            196,
+            197,
+            198,
+            246
+        ],
+        "Africa/Gaborone": [
+            199
+        ],
+        "Africa/Lusaka": [
+            200
+        ],
+        "Africa/Lubumbashi": [
+            201,
+            202,
+            203,
+            204
+        ],
+        "Africa/Kinshasa": [
+            240,
+            241
+        ],
+        "Africa/Ndjamena": [
+            206,
+            237
+        ],
+        "Africa/Tripoli": [
+            207,
+            208,
+            235,
+            236
+        ],
+        "Europe/Athens": [
+            209
+        ],
+        "Europe/Sofia": [
+            210
+        ],
+        "Europe/Belgrade": [
+            211
+        ],
+        "Europe/Bucharest": [
+            212
+        ],
+        "Europe/Chisinau": [
+            213
+        ],
+        "Europe/Warsaw": [
+            214
+        ],
+        "Europe/Minsk": [
+            215
+        ],
+        "Europe/Riga": [
+            216
+        ],
+        "Europe/Helsinki": [
+            217
+        ],
+        "Europe/Stockholm": [
+            218,
+            220
+        ],
+        "Europe/Oslo": [
+            219,
+            221
+        ],
+        "Europe/Copenhagen": [
+            222
+        ],
+        "Europe/Berlin": [
+            223,
+            225,
+            260,
+            261
+        ],
+        "Europe/Prague": [
+            224
+        ],
+        "Europe/Vienna": [
+            226
+        ],
+        "Europe/Budapest": [
+            227
+        ],
+        "Europe/Zagreb": [
+            228
+        ],
+        "Europe/Sarajevo": [
+            229
+        ],
+        "Europe/Tirane": [
+            230
+        ],
+        "Europe/San_Marino": [
+            231
+        ],
+        "Europe/Rome": [
+            232
+        ],
+        "Africa/Tunis": [
+            233
+        ],
+        "Europe/Malta": [
+            234
+        ],
+        "Africa/Douala": [
+            238
+        ],
+        "Africa/Bangui": [
+            239
+        ],
+        "Africa/Luanda": [
+            242,
+            243,
+            244
+        ],
+        "Africa/Windhoek": [
+            245
+        ],
+        "Africa/Libreville": [
+            247
+        ],
+        "Africa/Sao_Tome": [
+            248
+        ],
+        "Africa/Malabo": [
+            249
+        ],
+        "Africa/Lagos": [
+            250,
+            251
+        ],
+        "Africa/Niamey": [
+            252,
+            253
+        ],
+        "Africa/Algiers": [
+            254,
+            255,
+            256
+        ],
+        "Europe/Andorra": [
+            257
+        ],
+        "Europe/Monaco": [
+            258
+        ],
+        "Europe/Zurich": [
+            259
+        ],
+        "Europe/Brussels": [
+            262
+        ],
+        "Europe/Paris": [
+            263
+        ],
+        "Europe/London": [
+            264
+        ],
+        "Europe/Dublin": [
+            265
+        ],
+        "Europe/Madrid": [
+            266
+        ],
+        "Europe/Lisbon": [
+            267
+        ],
+        "Atlantic/Madeira": [
+            284
+        ],
+        "Atlantic/Azores": [
+            286
+        ],
+        "Africa/Casablanca": [
+            268,
+            269
+        ],
+        "Africa/El_Aaiun": [
+            270,
+            283
+        ],
+        "Africa/Bamako": [
+            271,
+            273,
+            279
+        ],
+        "Africa/Ouagadougou": [
+            272
+        ],
+        "Africa/Abidjan": [
+            274,
+            275
+        ],
+        "Africa/Accra": [
+            276
+        ],
+        "Africa/Monrovia": [
+            277
+        ],
+        "Africa/Conakry": [
+            278
+        ],
+        "Africa/Bissau": [
+            280
+        ],
+        "Africa/Dakar": [
+            281
+        ],
+        "Africa/Nouakchott": [
+            282
+        ],
+        "Atlantic/Cape_Verde": [
+            285
+        ],
+        "Atlantic/Reykjavik": [
+            287
+        ],
+        "America/Fortaleza": [
+            288,
+            292
+        ],
+        "America/Recife": [
+            289,
+            291
+        ],
+        "America/Bahia": [
+            290,
+            295
+        ],
+        "America/Belem": [
+            293,
+            294
+        ],
+        "America/Sao_Paulo": [
+            296,
+            297,
+            298,
+            299
+        ],
+        "America/Santarem": [
+            306
+        ],
+        "America/Campo_Grande": [
+            303
+        ],
+        "America/Cuiaba": [
+            304,
+            305
+        ],
+        "America/Boa_Vista": [
+            319
+        ],
+        "America/Manaus": [
+            320
+        ],
+        "America/Porto_Velho": [
+            321,
+            322
+        ],
+        "America/Rio_Branco": [
+            323
+        ],
+        "America/Montevideo": [
+            300
+        ],
+        "America/Argentina/Buenos_Aires": [
+            301,
+            326,
+            327,
+            328,
+            329,
+            330
+        ],
+        "America/Asuncion": [
+            302
+        ],
+        "America/Paramaribo": [
+            307
+        ],
+        "America/Guyana": [
+            308
+        ],
+        "America/Barbados": [
+            309
+        ],
+        "America/St_Johns": [
+            310
+        ],
+        "America/Halifax": [
+            311
+        ],
+        "America/Toronto": [
+            352,
+            354
+        ],
+        "America/Winnipeg": [
+            373
+        ],
+        "America/Regina": [
+            375
+        ],
+        "America/Edmonton": [
+            389,
+            390,
+            391
+        ],
+        "America/Dawson_Creek": [
+            392
+        ],
+        "Atlantic/Bermuda": [
+            312
+        ],
+        "America/Santo_Domingo": [
+            313
+        ],
+        "America/Antigua": [
+            314
+        ],
+        "America/Dominica": [
+            315
+        ],
+        "America/Port_of_Spain": [
+            316
+        ],
+        "America/Caracas": [
+            317,
+            318,
+            345
+        ],
+        "America/La_Paz": [
+            324,
+            325
+        ],
+        "America/Punta_Arenas": [
+            331
+        ],
+        "America/Santiago": [
+            332,
+            333,
+            334,
+            335
+        ],
+        "America/Lima": [
+            336,
+            337,
+            338,
+            339,
+            340
+        ],
+        "America/Guayaquil": [
+            341
+        ],
+        "America/Bogota": [
+            342,
+            344
+        ],
+        "America/Panama": [
+            343
+        ],
+        "America/Port-au-Prince": [
+            346
+        ],
+        "America/Jamaica": [
+            347
+        ],
+        "America/Nassau": [
+            348
+        ],
+        "America/New_York": [
+            349,
+            350,
+            351,
+            353,
+            356,
+            357,
+            358
+        ],
+        "America/Chicago": [
+            355,
+            368,
+            369,
+            370,
+            371,
+            372,
+            374,
+            378
+        ],
+        "America/Denver": [
+            376,
+            377,
+            379,
+            387
+        ],
+        "America/Boise": [
+            388
+        ],
+        "America/Phoenix": [
+            385
+        ],
+        "America/Los_Angeles": [
+            386,
+            393,
+            394
+        ],
+        "America/Juneau": [
+            395
+        ],
+        "America/Anchorage": [
+            396
+        ],
+        "Pacific/Honolulu": [
+            398
+        ],
+        "America/Havana": [
+            359
+        ],
+        "America/Merida": [
+            360
+        ],
+        "America/Mexico_City": [
+            366,
+            367,
+            382
+        ],
+        "America/Monterrey": [
+            383
+        ],
+        "America/Chihuahua": [
+            380
+        ],
+        "America/Mazatlan": [
+            381
+        ],
+        "America/Hermosillo": [
+            384
+        ],
+        "America/Belize": [
+            361
+        ],
+        "America/El_Salvador": [
+            362
+        ],
+        "America/Tegucigalpa": [
+            363
+        ],
+        "America/Managua": [
+            364
+        ],
+        "America/Costa_Rica": [
+            365
+        ],
+        "Pacific/Tahiti": [
+            397
+        ],
+        "Pacific/Apia": [
+            399
+        ],
+        "Pacific/Tongatapu": [
+            400
+        ]
     },
-    "highlights": [4, 5, 10, 26, 28, 31, 35, 60, 76, 94, 96, 103, 118, 127, 130, 142, 145, 168, 209, 223, 264, 285, 298, 310, 317, 350, 355, 377, 386, 396, 398],
+    "highlights": [
+        4,
+        5,
+        10,
+        26,
+        28,
+        31,
+        35,
+        60,
+        76,
+        94,
+        96,
+        103,
+        118,
+        127,
+        130,
+        142,
+        145,
+        168,
+        209,
+        223,
+        264,
+        285,
+        298,
+        310,
+        317,
+        350,
+        355,
+        377,
+        386,
+        396,
+        398
+    ],
     "places": [
-        ["Pacific/Kiritimati", 1.87, -157.43, "Kiritimati", "Kiribati", "Kiritimati", "Kiribati"],
-        ["Pacific/Chatham", -43.95, -176.56, "Chatham Islands", "New Zealand", "Chathaminseln", "Neuseeland"],
-        ["America/Godthab", 64.18, -51.72, "Nuuk", "Greenland", "Nuuk", "Grönland"],
-        ["Pacific/Pago_Pago", -14.28, -170.7, "Pago Pago", "American Samoa", "Pago Pago", "Amerikanisch-Samoa"]
+        [
+            "Pacific/Kiritimati",
+            1.87,
+            -157.43,
+            "Kiritimati",
+            "Kiribati",
+            "Kiritimati",
+            "Kiribati"
+        ],
+        [
+            "Pacific/Chatham",
+            -43.95,
+            -176.56,
+            "Chatham Islands",
+            "New Zealand",
+            "Chathaminseln",
+            "Neuseeland"
+        ],
+        [
+            "America/Godthab",
+            64.18,
+            -51.72,
+            "Nuuk",
+            "Greenland",
+            "Nuuk",
+            "Grönland"
+        ],
+        [
+            "Pacific/Pago_Pago",
+            -14.28,
+            -170.7,
+            "Pago Pago",
+            "American Samoa",
+            "Pago Pago",
+            "Amerikanisch-Samoa"
+        ]
     ]
 }

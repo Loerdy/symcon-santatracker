@@ -78,6 +78,8 @@ The tile adapts to its size. In large views from about 900 × 500 pixels, the te
 
 ### New Year countdown
 
+![Three designs of the New Year countdown: world map, skyline and clock](../imgs/neujahr.png)
+
 | Design | Description |
 | --- | --- |
 | New Year wave (world map) | The lights come on place by place as the new year begins there, next to the countdown for your home. |
@@ -107,6 +109,8 @@ SANTA_Refresh(12345);
 | "No home position available" | Set a position in the "Location" core instance or select your own position in the instance. |
 | It does not snow | Check whether reduced motion is enabled on the display device. |
 | There are no fireworks | Check that "Fireworks" is switched on and whether reduced motion is enabled on the display device. |
+| The New Year countdown does not appear | Check that "Show a New Year countdown after Christmas" is switched on and that the date set in "Show from" has been reached. |
+| The preview does not start | Open the tile in the visualization first, then press the button. |
 | The maximized tile only shows a list | The map is only available there from Symcon 9.1. |
 
 ## 10. Data sources and license
