@@ -12,8 +12,9 @@ class SantaTracker extends IPSModuleStrict
     private const REFRESH_INTERVAL = 6 * 60 * 60 * 1000;
 
     private const STYLE_IMAGE = 3;
-    // Skripte haben in Symcon nur 32 MB Speicher, und das Bild wird mehrfach umkodiert
     private const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
+    // Symcon begrenzt die Ausgabe der Kachel auf 1 MB. Sie lädt das Bild deshalb in Teilen nach (Zeichen in Base64).
+    private const IMAGE_PART_SIZE = 200000;
     private const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     private const IMAGE_MESSAGES = [MM_UPDATE, MM_CHANGEFILE, MM_AVAILABLE, MM_DELETE];
 
@@ -103,7 +104,7 @@ class SantaTracker extends IPSModuleStrict
 
     public function RequestAction(string $Ident, mixed $Value): void
     {
-        // Außer der Vorschau passt hier alles nur das Formular an, gespeichert wird erst beim Übernehmen
+        // Außer Vorschau und Bild passt hier alles nur das Formular an, gespeichert wird erst beim Übernehmen
         switch ($Ident) {
             case 'UseSystemLocation':
                 $this->UpdateFormField('Location', 'visible', !$Value);
@@ -126,6 +127,10 @@ class SantaTracker extends IPSModuleStrict
             case 'NewYearPreview':
                 // Läuft nur in den gerade geöffneten Kacheln, die danach selbst zurückschalten
                 $this->UpdateVisualizationValue($this->GetPayload(time(), true));
+                break;
+            case 'LoadImagePart':
+                // Kommt von der Kachel
+                $this->SendImagePart((int) $Value);
                 break;
             default:
                 throw new Exception('Invalid Ident');
@@ -315,8 +320,8 @@ class SantaTracker extends IPSModuleStrict
         ];
     }
 
-    /** Eigenes Bild als Data-URL; null, wenn es fehlt, zu groß oder kein passendes Format ist. */
-    private static function GetImage(int $MediaID): ?string
+    /** Eckdaten des eigenen Bildes; null, wenn es fehlt, zu groß oder kein passendes Format ist. */
+    private static function GetImage(int $MediaID): ?array
     {
         if (!IPS_MediaExists($MediaID)) {
             return null;
@@ -329,7 +334,30 @@ class SantaTracker extends IPSModuleStrict
         // Für das Format genügt der Anfang der Datei, bei JPEG können vorher Metadaten stehen
         $info = @getimagesizefromstring(base64_decode(substr($content, 0, 256 * 1024)));
         $type = $info === false ? '' : $info['mime'];
-        return in_array($type, self::IMAGE_TYPES, true) ? 'data:' . $type . ';base64,' . $content : null;
+        if (!in_array($type, self::IMAGE_TYPES, true)) {
+            return null;
+        }
+        return [
+            // Ändert sich mit dem Inhalt, damit die Kachel ein ausgetauschtes Bild neu lädt
+            'key'   => $MediaID . '-' . md5($content),
+            'type'  => $type,
+            'parts' => (int) ceil(strlen($content) / self::IMAGE_PART_SIZE)
+        ];
+    }
+
+    /** Schickt der Kachel einen Teil des eigenen Bildes. */
+    private function SendImagePart(int $Index): void
+    {
+        $mediaID = $this->ReadPropertyInteger('NewYearImage');
+        $image = $this->ReadPropertyInteger('NewYearStyle') === self::STYLE_IMAGE ? self::GetImage($mediaID) : null;
+        if ($image === null || $Index < 0 || $Index >= $image['parts']) {
+            return;
+        }
+        $this->UpdateVisualizationValue(json_encode([
+            'imagePart' => $Index,
+            'key'       => $image['key'],
+            'content'   => substr(IPS_GetMediaContent($mediaID), $Index * self::IMAGE_PART_SIZE, self::IMAGE_PART_SIZE)
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
     }
 
     /** Hinweis im Formular: was mit dem Bild nicht stimmt oder welche Bilder geeignet sind. */
