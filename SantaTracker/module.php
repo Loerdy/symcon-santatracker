@@ -11,6 +11,9 @@ class SantaTracker extends IPSModuleStrict
     private const ARRIVAL_CUSTOM = 2;
     private const REFRESH_INTERVAL = 6 * 60 * 60 * 1000;
 
+    // Felder im Formular, die nur mit dem Neujahrszähler sichtbar sind
+    private const NEW_YEAR_FIELDS = ['NewYearStyle', 'NewYearStart', 'NewYearEnd', 'NewYearFireworks'];
+
     // Positionen in einem Eintrag der Route
     private const ARRIVAL = 0;
     private const DEPARTURE = 1;
@@ -30,6 +33,11 @@ class SantaTracker extends IPSModuleStrict
         $this->RegisterPropertyString('CustomArrival', '{"hour":18,"minute":0,"second":0}');
         $this->RegisterPropertyBoolean('ShowSnow', false);
         $this->RegisterPropertyBoolean('CreateVariables', false);
+        $this->RegisterPropertyBoolean('NewYear', false);
+        $this->RegisterPropertyInteger('NewYearStyle', 0);
+        $this->RegisterPropertyInteger('NewYearStart', 26);
+        $this->RegisterPropertyInteger('NewYearEnd', 1);
+        $this->RegisterPropertyBoolean('NewYearFireworks', true);
 
         $this->RegisterTimer('Refresh', 0, 'SANTA_Refresh($_IPS[\'TARGET\']);');
         $this->RegisterTimer('Variables', 0, 'SANTA_UpdateVariables($_IPS[\'TARGET\']);');
@@ -69,6 +77,8 @@ class SantaTracker extends IPSModuleStrict
                 $element['visible'] = !$this->ReadPropertyBoolean('UseSystemLocation');
             } elseif (($element['name'] ?? '') === 'CustomArrival') {
                 $element['visible'] = $this->ReadPropertyInteger('ArrivalMode') === self::ARRIVAL_CUSTOM;
+            } elseif (in_array($element['name'] ?? '', self::NEW_YEAR_FIELDS, true)) {
+                $element['visible'] = $this->ReadPropertyBoolean('NewYear');
             }
         }
         unset($element);
@@ -84,6 +94,11 @@ class SantaTracker extends IPSModuleStrict
                 break;
             case 'ArrivalMode':
                 $this->UpdateFormField('CustomArrival', 'visible', $Value === self::ARRIVAL_CUSTOM);
+                break;
+            case 'NewYear':
+                foreach (self::NEW_YEAR_FIELDS as $field) {
+                    $this->UpdateFormField($field, 'visible', $Value);
+                }
                 break;
             default:
                 throw new Exception('Invalid Ident');
@@ -199,8 +214,61 @@ class SantaTracker extends IPSModuleStrict
             'end'      => $schedule['end'],
             'stops'    => $schedule['stops'],
             'home'     => $schedule['home'],
-            'snow'     => $this->ReadPropertyBoolean('ShowSnow')
+            'snow'     => $this->ReadPropertyBoolean('ShowSnow'),
+            'newYear'  => $this->GetNewYear($Now, $schedule['end'], count($schedule['stops']))
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+    }
+
+    /** Daten für den Neujahrszähler; null, wenn er ausgeschaltet ist. Das Umschalten übernimmt die Kachel selbst. */
+    private function GetNewYear(int $Now, int $SantaEnd, int $StopCount): ?array
+    {
+        if (!$this->ReadPropertyBoolean('NewYear')) {
+            return null;
+        }
+        // Anfang Januar gilt noch der gerade vergangene Jahreswechsel
+        $january = (int) date('n', $Now) === 1;
+        $year = (int) date('Y', $Now) + ($january ? 0 : 1);
+        $from = mktime(0, 0, 0, 12, $this->ReadPropertyInteger('NewYearStart'), $year - 1);
+        if (!$january) {
+            // Am 25. Dezember erst übernehmen, wenn Santa wieder am Nordpol ist
+            $from = max($from, $SantaEnd);
+        }
+
+        $data = json_decode(file_get_contents(__DIR__ . '/libs/newyear.json'), true);
+        // Zeitpunkte des Jahreswechsels, gleiche Reihenfolge wie die Stopps der Route
+        $times = array_fill(0, $StopCount, null);
+        foreach ($data['zones'] as $zone => $indexes) {
+            $time = self::GetMidnight($zone, $year);
+            foreach ($indexes as $index) {
+                $times[$index] = $time;
+            }
+        }
+        $name = $this->GetNameOffset();
+        return [
+            'year'       => $year,
+            'from'       => $from,
+            'at'         => mktime(0, 0, 0, 1, 1, $year),
+            'to'         => mktime(0, 0, 0, 1, $this->ReadPropertyInteger('NewYearEnd') + 1, $year),
+            'style'      => $this->ReadPropertyInteger('NewYearStyle'),
+            'fireworks'  => $this->ReadPropertyBoolean('NewYearFireworks'),
+            'times'      => $times,
+            'highlights' => $data['highlights'],
+            // Orte, die nicht auf der Route liegen: Breite, Länge, Ort, Land, Zeitpunkt
+            'places'     => array_map(
+                fn (array $place): array => [$place[1], $place[2], $place[3 + $name], $place[4 + $name], self::GetMidnight($place[0], $year)],
+                $data['places']
+            )
+        ];
+    }
+
+    /** Beginn des Jahres in einer Zeitzone; null, wenn das System die Zeitzone nicht kennt. */
+    private static function GetMidnight(string $Zone, int $Year): ?int
+    {
+        try {
+            return (new DateTimeImmutable($Year . '-01-01 00:00:00', new DateTimeZone($Zone)))->getTimestamp();
+        } catch (Exception) {
+            return null;
+        }
     }
 
     /**
@@ -361,11 +429,17 @@ class SantaTracker extends IPSModuleStrict
     {
         $route = json_decode(file_get_contents(__DIR__ . '/libs/route.json'), true);
         // In der Datei: Ankunft, Abflug, Breite, Länge, Ort und Land (en), Ort und Land (de), Geschenke
-        $name = str_starts_with(strtolower(IPS_GetSystemLanguage()), 'de') ? 6 : 4;
+        $name = 4 + $this->GetNameOffset();
         $route['stops'] = array_map(
             fn (array $stop): array => [$stop[0], $stop[1], $stop[2], $stop[3], $stop[$name], $stop[$name + 1], $stop[8]],
             $route['stops']
         );
         return $route;
+    }
+
+    /** Abstand der Ortsnamen in der Sprache des Systems zu den englischen. */
+    private function GetNameOffset(): int
+    {
+        return str_starts_with(strtolower(IPS_GetSystemLanguage()), 'de') ? 2 : 0;
     }
 }

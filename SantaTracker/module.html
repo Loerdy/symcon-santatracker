@@ -12,6 +12,11 @@
         overflow: hidden;
     }
 
+    html.newyear,
+    html.newyear body {
+        background: #2b2560;
+    }
+
     #santa {
         position: relative;
         display: flex;
@@ -66,6 +71,56 @@
         background: #0f2344;
     }
 
+    #count {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        pointer-events: none;
+    }
+
+    #count .number {
+        font-size: min(3.6em, 12vw);
+        font-weight: 700;
+        line-height: 1.1;
+        color: #ffcf6b;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 2px 14px #0b1a33;
+    }
+
+    #count .title {
+        font-size: 1.15em;
+        text-shadow: 0 1px 6px #0b1a33;
+    }
+
+    #santa.skyline #count {
+        justify-content: flex-start;
+        padding-top: 6vh;
+    }
+
+    /* Uhr: Text unter dem Zifferblatt, in flachen Kacheln rechts daneben */
+    #santa.clock #count {
+        top: 66%;
+    }
+
+    #santa.clock #count .number {
+        font-size: min(2.7em, 11vw);
+    }
+
+    #santa.clock.side #count {
+        top: 0;
+        left: 46%;
+    }
+
+    #santa.clock.side #count .number {
+        font-size: min(5em, 6vw);
+    }
+
+    #sparks,
     #snow {
         position: absolute;
         inset: 0;
@@ -152,6 +207,7 @@
         text-align: left;
     }
 
+    #santa.tiny.wave #homeDetail,
     #santa.tiny #detail,
     #santa.tiny #lead,
     #santa.tiny #homeLead {
@@ -203,6 +259,10 @@
                 <path d="M61 46c0 6 4 6 8 6h42c4 0 6-2 6-5M78 45v7M100 45v7" stroke="#ffcf6b" stroke-width="2.200" stroke-linecap="round" fill="none"/>
             </svg>
         </div>
+        <div id="count" hidden>
+            <div class="title" id="countTitle"></div>
+            <div class="number" id="countNumber"></div>
+        </div>
     </div>
     <div id="info">
         <div>
@@ -216,6 +276,7 @@
             <div class="small" id="homeDetail"></div>
         </div>
     </div>
+    <canvas id="sparks" hidden></canvas>
     <canvas id="snow" hidden></canvas>
 </div>
 <script>
@@ -234,6 +295,7 @@
         data = typeof message === 'string' ? JSON.parse(message) : message;
         // Die Uhr des Servers zählt, nicht die des Wandpanels
         clockOffset = data.now - Date.now() / 1000;
+        preparePlaces();
         render();
     }
 
@@ -286,12 +348,11 @@
         return minutes > 0 ? `${minutes} ${tr('min')}` : tr('less than 1 min');
     }
 
-    function clock(timestamp) {
-        const options = { hour: '2-digit', minute: '2-digit' };
+    function clock(timestamp, options = { hour: '2-digit', minute: '2-digit' }) {
         try {
-            return new Date(timestamp * 1000).toLocaleTimeString('de-DE', { ...options, timeZone: data.timezone });
+            return new Date(timestamp * 1000).toLocaleString('de-DE', { ...options, timeZone: data.timezone });
         } catch (error) {
-            return new Date(timestamp * 1000).toLocaleTimeString('de-DE', options);
+            return new Date(timestamp * 1000).toLocaleString('de-DE', options);
         }
     }
 
@@ -324,26 +385,39 @@
         text('homeDetail', Math.abs(left) <= 120 ? tr('Santa is here!') : left > 0 ? `${tr('in')} ${duration(left)}` : tr('He has already been here'));
     }
 
-    function layout() {
+    // "scene": Skyline und Uhr füllen die Kachel ohne Textfeld
+    function layout(scene = false) {
         const width = root.clientWidth, height = Math.max(0, window.innerHeight - root.getBoundingClientRect().top);
         root.style.height = height + 'px';
         root.style.fontSize = Math.max(11, Math.min(24, width / 32, height / 21)) + 'px';
-        const float = width >= 900 && height >= 500;
+        const float = !scene && width >= 900 && height >= 500;
         root.classList.toggle('float', float);
         root.classList.toggle('side', !float && width > height * 1.9);
         root.classList.toggle('tiny', height < 230);
         root.classList.toggle('stack', !float && (width < height * .8 || width < 380 && height > 300));
     }
 
-    function drawMap(santa) {
+    // Passt die Zeichenfläche an die Karte an; null, wenn gerade nichts zu sehen ist
+    function prepareCanvas() {
         const width = map.clientWidth, height = map.clientHeight, ratio = window.devicePixelRatio || 1;
-        if (!width || !height) return;
+        if (!width || !height) return null;
         if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
             canvas.width = Math.round(width * ratio);
             canvas.height = Math.round(height * ratio);
             canvas.style.width = width + 'px';
             canvas.style.height = height + 'px';
         }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        return { ctx, width, height };
+    }
+
+    // "santa" ist der Punkt, dem die Karte folgt. Mit "wave" zeigt sie statt des Schlittens den Jahreswechsel.
+    function drawMap(santa, wave = null) {
+        const area = prepareCanvas();
+        if (!area) return;
+        const { ctx, width, height } = area;
         const home = data.home;
         // Kachel füllen, aber immer mindestens die halbe Erde zeigen
         const scale = Math.min(Math.max(width / 360, height / 145), width / 190);
@@ -365,9 +439,6 @@
         }
         const project = (lat, lng) => [width / 2 + wrap(lng - centerLng) * scale, height / 2 - (lat - centerLat) * scale];
 
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        ctx.clearRect(0, 0, width, height);
         ctx.fillStyle = '#24446f';
         for (const shift of [-720, -360, 0, 360, 720]) {
             const x = width / 2 + (shift - centerLng) * scale;
@@ -380,9 +451,9 @@
         }
 
         const dot = Math.max(1.1, Math.min(2.6, scale * .5));
-        data.stops.forEach((stop, index) => {
-            if (index === 0) return;
-            const [x, y] = project(stop[2], stop[3]), done = index < santa.passed;
+        const points = wave ? wave.points : data.stops.slice(1).map((stop, index) => ({ lat: stop[2], lng: stop[3], done: index + 1 < santa.passed }));
+        points.forEach(({ lat, lng, done }) => {
+            const [x, y] = project(lat, lng);
             if (done) {
                 ctx.fillStyle = 'rgba(255,190,80,.22)';
                 ctx.beginPath();
@@ -395,8 +466,23 @@
             ctx.fill();
         });
 
-        const [sx, sy] = project(santa.lat, santa.lng);
         const unit = Math.min(width, height * 1.4);
+        if (wave) {
+            sparkPoints = wave.current.map(place => [...project(place.lat, place.lng), Math.max(16, Math.min(60, scale * 11))]);
+        } else {
+            drawSleigh(santa, project(santa.lat, santa.lng), dot, unit, width, ctx);
+        }
+
+        const house = el('house');
+        house.hidden = !home;
+        if (home) {
+            const [hx, hy] = project(home.latitude, home.longitude), size = Math.max(14, Math.min(28, unit * .045));
+            house.style.width = size + 'px';
+            house.style.transform = `translate(${hx - size / 2}px, ${hy - size / 2}px)`;
+        }
+    }
+
+    function drawSleigh(santa, [sx, sy], dot, unit, width, ctx) {
         const sleighWidth = Math.max(54, Math.min(130, unit * .2)), sleighHeight = sleighWidth * 56 / 120;
         const clampX = Math.max(sleighWidth / 2, Math.min(width - sleighWidth / 2, sx));
         // Der Schlitten schwebt über seinem Punkt; ganz oben auf der Karte darunter
@@ -409,14 +495,245 @@
         sleigh.style.width = sleighWidth + 'px';
         sleigh.style.transform = `translate(${clampX - sleighWidth / 2}px, ${above ? sy - sleighHeight - 6 : sy + 6}px)`;
         sleigh.classList.toggle('east', santa.east);
+    }
 
-        const house = el('house');
-        house.hidden = !home;
-        if (home) {
-            const [hx, hy] = project(home.latitude, home.longitude), size = Math.max(14, Math.min(28, unit * .045));
-            house.style.width = size + 'px';
-            house.style.transform = `translate(${hx - size / 2}px, ${hy - size / 2}px)`;
+    // ---- Neujahrszähler ----
+
+    const STYLES = ['wave', 'skyline', 'clock'];
+    const SPARK_COLORS = ['#ffcf6b', '#ff7a6b', '#9fd4ff', '#f4efe2', '#d9a8ff'];
+    let places = [], sparkPoints = [], sparkSky = false;
+
+    const fill = (template, ...values) => values.reduce((result, value) => result.replace('%s', () => value), tr(template));
+
+    // Immer gleiche "Zufallszahl" von 0 bis 1, damit die Stadt nicht bei jedem Bild anders aussieht
+    function noise(n) {
+        const x = Math.sin(n * 127.1) * 43758.5453;
+        return x - Math.floor(x);
+    }
+
+    function preparePlaces() {
+        const newYear = data.newYear;
+        if (!newYear) return;
+        places = data.stops.map((stop, index) => ({
+            lat: stop[2], lng: stop[3], city: stop[4], region: stop[5], at: newYear.times[index], known: newYear.highlights.includes(index)
+        })).concat(newYear.places.map(([lat, lng, city, region, at]) => ({ lat, lng, city, region, at, known: false })))
+            .filter(place => place.at !== null)
+            .sort((a, b) => a.at - b.at);
+    }
+
+    function countdown(seconds) {
+        const total = Math.max(0, Math.ceil(seconds));
+        if (total >= 86400) return duration(total);
+        return [total / 3600, total / 60 % 60, total % 60].map(value => String(Math.floor(value)).padStart(2, '0')).join(':');
+    }
+
+    // Alle Orte mit demselben Zeitpunkt, der bekannteste zuerst
+    function sameTime(at) {
+        return places.filter(place => place.at === at).sort((a, b) => b.known - a.known);
+    }
+
+    function renderNewYear(now) {
+        const { year, at, style } = data.newYear, left = at - now, final = left > 0 && left <= 60, party = left <= 0 && left > -3600;
+        const name = STYLES[style] || STYLES[0], isMap = name === 'wave';
+        sparkPoints = [];
+        sparkSky = party;
+        el('sleigh').hidden = true;
+        el('info').hidden = !isMap;
+        layout(!isMap);
+        if (isMap) {
+            const past = places.filter(place => place.at <= now), next = places.find(place => place.at > now);
+            const current = past.length ? sameTime(past[past.length - 1].at) : [];
+            const following = next && sameTime(next.at)[0];
+            writeWave(current[0], following, left);
+            const home = data.home, start = home ? { lat: home.latitude, lng: home.longitude } : { lat: 20, lng: 10 };
+            // Um Mitternacht und danach bleibt die Karte beim Zuhause
+            const focus = current.length && next && left > 60 ? current[0] : start;
+            drawMap(focus, {
+                points: places.map(place => ({ lat: place.lat, lng: place.lng, done: place.at <= now })),
+                current: next ? current.slice(0, 12) : []
+            });
+        } else {
+            el('house').hidden = true;
+            const area = prepareCanvas();
+            if (area) (name === 'skyline' ? drawSkyline : drawClock)(area, now);
         }
+        // Auf der Karte steht der Countdown schon im Text, groß erscheint er nur zum Jahreswechsel
+        el('count').hidden = isMap && (!(final || party) || map.clientHeight < 110);
+        text('countTitle', left <= 0 ? tr('Happy New Year') : isMap ? '' : fill('%s begins in', year));
+        text('countNumber', left <= 0 ? String(year) : final ? String(Math.ceil(left)) : countdown(left));
+    }
+
+    function writeWave(current, next, left) {
+        const { year, at } = data.newYear, label = place => place.city + (place.region ? ', ' + place.region : '');
+        text('lead', fill(current ? '%s has begun in' : '%s begins first in', year));
+        text('place', label(current || next));
+        if (!next) {
+            text('detail', tr('It is New Year everywhere'));
+        } else if (current) {
+            text('detail', fill('Next: %s at %s', next.city, clock(next.at)));
+        } else {
+            text('detail', fill('on %s at %s', clock(next.at, { day: '2-digit', month: '2-digit' }), clock(next.at)));
+        }
+        el('home').hidden = false;
+        text('homeLead', tr(left > 0 ? 'At our home in' : 'At our home it is'));
+        text('homeTime', left > 0 ? countdown(left) : String(year));
+        text('homeDetail', tr(left > 0 ? 'at midnight' : 'Happy New Year'));
+    }
+
+    // Anteil der Zeit, der seit dem Umschalten vergangen ist
+    function progress(now) {
+        const { from, at } = data.newYear;
+        return Math.max(0, Math.min(1, (now - from) / Math.max(1, at - from)));
+    }
+
+    function drawSkyline({ ctx, width, height }, now) {
+        const sky = ctx.createLinearGradient(0, 0, 0, height), lit = .12 + progress(now) * .75;
+        sky.addColorStop(0, '#0b1233');
+        sky.addColorStop(1, '#4b3a78');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = 'rgba(255,255,255,.53)';
+        for (let i = 0; i < 60; i++) {
+            ctx.beginPath();
+            ctx.arc(noise(i + 1) * width, noise(i + 90) * height * .6, .5 + noise(i + 40), 0, 7);
+            ctx.fill();
+        }
+        const unit = Math.max(26, width / 22);
+        // Zwei Häuserreihen, nur die vordere hat Fenster
+        for (const row of [{ color: '#352c62', size: .36, seed: 3 }, { color: '#161c42', size: .27, seed: 11, windows: true }]) {
+            for (let x = -unit * .4, i = 0; x < width; i++) {
+                const wide = unit * (.8 + noise(row.seed + i) * .9), high = height * row.size * (.5 + noise(row.seed * 5 + i) * .75);
+                const top = height - high, roof = noise(row.seed * 9 + i);
+                ctx.fillStyle = row.color;
+                ctx.fillRect(x, top, wide + 1, high);
+                if (roof > .75) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, top);
+                    ctx.lineTo(x + wide / 2, top - unit * .7);
+                    ctx.lineTo(x + wide, top);
+                    ctx.fill();
+                } else if (roof < .15) {
+                    ctx.fillRect(x + wide / 2 - 1, top - unit * .8, 2, unit * .8);
+                }
+                if (row.windows) {
+                    const pane = unit / 4.6;
+                    let n = 0;
+                    for (let wy = top + pane; wy < height - pane; wy += pane * 1.9) {
+                        for (let wx = x + pane * .8; wx < x + wide - pane; wx += pane * 1.6) {
+                            ctx.fillStyle = noise(i * 50 + n++ + row.seed) < lit ? '#ffcf6b' : '#2a3163';
+                            ctx.fillRect(wx, wy, pane * .75, pane);
+                        }
+                    }
+                }
+                x += wide;
+            }
+        }
+    }
+
+    function drawClock({ ctx, width, height }, now) {
+        const side = root.classList.contains('side');
+        const radius = side ? Math.min(width * .2, height * .4) : Math.min(width * .4, height * .29);
+        const x = side ? width * .25 : width / 2, y = side ? height / 2 : height * .35;
+        const ring = (color, end) => {
+            ctx.strokeStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + end * 2 * Math.PI);
+            ctx.stroke();
+        };
+        const line = (turn, from, to, size, color) => {
+            const dx = Math.sin(turn * 2 * Math.PI) * radius, dy = -Math.cos(turn * 2 * Math.PI) * radius;
+            ctx.lineWidth = size * radius;
+            ctx.strokeStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x + dx * from, y + dy * from);
+            ctx.lineTo(x + dx * to, y + dy * to);
+            ctx.stroke();
+        };
+        ctx.fillStyle = '#101a3d';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#1c2a5c';
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, 7);
+        ctx.fill();
+        ctx.lineWidth = radius * .07;
+        ring('#34457f', 1);
+        ring('#ffcf6b', progress(now));
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 12; i++) line(i / 12, i % 3 ? .82 : .76, .87, i % 3 ? .02 : .04, i ? '#b9c6dc' : '#ffcf6b');
+        const [hours, minutes] = clock(now).split(':').map(Number), seconds = Math.floor(now % 60);
+        line((hours % 12 + minutes / 60) / 12, 0, .48, .065, '#f4efe2');
+        line((minutes + seconds / 60) / 60, 0, .72, .045, '#f4efe2');
+        line(seconds / 60, -.12, .76, .018, '#ff5a4d');
+        ctx.lineCap = 'butt';
+        ctx.fillStyle = '#ffcf6b';
+        ctx.beginPath();
+        ctx.arc(x, y, radius * .05, 0, 7);
+        ctx.fill();
+    }
+
+    const sparks = el('sparks');
+    let sparkFrame = 0, sparkTime = 0;
+
+    function updateSparks(active) {
+        const run = active && data.newYear.fireworks && !calm.matches && (sparkSky || sparkPoints.length > 0);
+        sparks.hidden = !run;
+        if (run && !sparkFrame) {
+            sparkFrame = requestAnimationFrame(drawSparks);
+        } else if (!run && sparkFrame) {
+            cancelAnimationFrame(sparkFrame);
+            sparkFrame = 0;
+        }
+    }
+
+    function burst(ctx, x, y, radius, age, color, rays) {
+        const reach = 1 - (1 - age) ** 3;
+        ctx.fillStyle = color;
+        for (const ring of [1, .62]) {
+            ctx.globalAlpha = (1 - age) * ring;
+            ctx.beginPath();
+            for (let ray = 0; ray < rays; ray++) {
+                const angle = ray / rays * 2 * Math.PI;
+                for (let tail = 0; tail < 4; tail++) {
+                    const length = reach * ring * (1 - tail * .09) * radius, size = Math.max(.7, radius * .022 * (1 - tail * .2));
+                    const px = x + Math.cos(angle) * length, py = y + Math.sin(angle) * length + age * age * radius * .3;
+                    ctx.moveTo(px + size, py);
+                    ctx.arc(px, py, size, 0, 7);
+                }
+            }
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function drawSparks(time) {
+        sparkFrame = requestAnimationFrame(drawSparks);
+        if (time - sparkTime < 30) return;
+        sparkTime = time;
+        const width = root.clientWidth, height = root.clientHeight, ratio = window.devicePixelRatio || 1;
+        if (sparks.width !== Math.round(width * ratio) || sparks.height !== Math.round(height * ratio)) {
+            sparks.width = Math.round(width * ratio);
+            sparks.height = Math.round(height * ratio);
+            sparks.style.width = width + 'px';
+            sparks.style.height = height + 'px';
+        }
+        const ctx = sparks.getContext('2d'), seconds = time / 1000;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        // Kleine Feuerwerke über den Orten, an denen das Jahr gerade begonnen hat
+        const area = root.getBoundingClientRect(), box = map.getBoundingClientRect();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(box.left - area.left, box.top - area.top, box.width, box.height);
+        ctx.clip();
+        ctx.translate(box.left - area.left, box.top - area.top);
+        sparkPoints.forEach(([x, y, radius], i) => burst(ctx, x, y, radius, (seconds / 2.2 + i * .37) % 1, SPARK_COLORS[i % 5], 14));
+        // Großes Feuerwerk in der ersten Stunde des Jahres
+        for (let i = 0; sparkSky && i < 6; i++) {
+            const turn = seconds / 2.6 + i * .18, seed = Math.floor(turn) * 7 + i * 13 + 1;
+            burst(ctx, box.width * (.1 + .8 * noise(seed)), box.height * (.12 + .42 * noise(seed + 3)),
+                Math.min(box.width, box.height) * (.2 + .14 * noise(seed + 5)), turn % 1, SPARK_COLORS[(Math.floor(turn) + i) % 5], 22);
+        }
+        ctx.restore();
     }
 
     const snow = el('snow'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -469,7 +786,7 @@
         ctx.fill();
     }
 
-    // Schwebendes Textfeld: möglichst oben rechts, aber nie über Schlitten oder Zuhause
+    // Schwebendes Textfeld: möglichst oben rechts, aber nie über Schlitten, Zuhause oder dem Ort, an dem gerade Neujahr ist
     function placeInfo() {
         const info = el('info');
         if (!root.classList.contains('float')) {
@@ -479,6 +796,9 @@
         const area = root.getBoundingClientRect(), width = info.offsetWidth, height = info.offsetHeight;
         const gap = parseFloat(getComputedStyle(root).fontSize);
         const boxes = [el('sleigh'), el('house')].filter(item => !item.hidden).map(item => item.getBoundingClientRect());
+        sparkPoints.slice(0, 1).forEach(([x, y, radius]) => boxes.push({
+            left: area.left + x - radius, right: area.left + x + radius, top: area.top + y - radius, bottom: area.top + y + radius
+        }));
         const free = (bottom, left, margin) => {
             const x = left ? area.left + gap : area.right - gap - width, y = bottom ? area.bottom - gap - height : area.top + gap;
             return boxes.every(box => box.right + margin < x || box.left - margin > x + width || box.bottom + margin < y || box.top - margin > y + height);
@@ -493,15 +813,35 @@
 
     function render() {
         if (!data) return;
-        const now = Date.now() / 1000 + clockOffset, santa = locate(now);
-        layout();
-        writeInfo(now, santa);
-        drawMap(santa);
+        const now = Date.now() / 1000 + clockOffset, newYear = data.newYear;
+        const active = Boolean(newYear) && now >= newYear.from && now < newYear.to;
+        document.documentElement.classList.toggle('newyear', active);
+        STYLES.forEach((name, index) => root.classList.toggle(name, active && newYear.style === index));
+        if (active) {
+            renderNewYear(now);
+        } else {
+            const santa = locate(now);
+            sparkPoints = [];
+            el('info').hidden = false;
+            el('sleigh').hidden = false;
+            el('count').hidden = true;
+            layout();
+            writeInfo(now, santa);
+            drawMap(santa);
+        }
         placeInfo();
         updateSnow();
+        updateSparks(active);
+    }
+
+    // Kurz nach jedem Sekundenwechsel zeichnen, damit der Countdown keine Sekunde überspringt
+    function tick() {
+        render();
+        const elapsed = (Date.now() + clockOffset * 1000) % 1000;
+        setTimeout(tick, 1020 - elapsed);
     }
 
     handleMessage("%PAYLOAD%");
     window.addEventListener('resize', render);
-    setInterval(render, 1000);
+    tick();
 </script>

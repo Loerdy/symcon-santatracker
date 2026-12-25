@@ -45,6 +45,74 @@
             "type": "CheckBox",
             "name": "CreateVariables",
             "caption": "Create variables (location, arrival, distance)"
+        },
+        {
+            "type": "CheckBox",
+            "name": "NewYear",
+            "caption": "Show a New Year countdown after Christmas",
+            "onChange": "IPS_RequestAction($id, 'NewYear', $NewYear);"
+        },
+        {
+            "type": "Select",
+            "name": "NewYearStyle",
+            "caption": "Design",
+            "options": [
+                {
+                    "caption": "New Year wave (world map)",
+                    "value": 0
+                },
+                {
+                    "caption": "Skyline",
+                    "value": 1
+                },
+                {
+                    "caption": "Clock",
+                    "value": 2
+                }
+            ]
+        },
+        {
+            "type": "Select",
+            "name": "NewYearStart",
+            "caption": "Show from",
+            "options": [
+                {
+                    "caption": "December 25 (once Santa is back)",
+                    "value": 25
+                },
+                {
+                    "caption": "December 26",
+                    "value": 26
+                },
+                {
+                    "caption": "December 27",
+                    "value": 27
+                }
+            ]
+        },
+        {
+            "type": "Select",
+            "name": "NewYearEnd",
+            "caption": "New Year greeting up to and including",
+            "options": [
+                {
+                    "caption": "January 1",
+                    "value": 1
+                },
+                {
+                    "caption": "January 2",
+                    "value": 2
+                },
+                {
+                    "caption": "January 6",
+                    "value": 6
+                }
+            ]
+        },
+        {
+            "type": "CheckBox",
+            "name": "NewYearFireworks",
+            "caption": "Fireworks"
         }
     ],
     "actions": [],

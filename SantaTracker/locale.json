@@ -29,7 +29,31 @@
             "day": "Tag",
             "h": "Std.",
             "min": "Min.",
-            "less than 1 min": "weniger als 1 Min."
+            "less than 1 min": "weniger als 1 Min.",
+            "Show a New Year countdown after Christmas": "Nach Weihnachten Neujahrszähler anzeigen",
+            "Design": "Darstellung",
+            "New Year wave (world map)": "Neujahrswelle (Weltkarte)",
+            "Skyline": "Skyline",
+            "Clock": "Uhr",
+            "Show from": "Anzeigen ab",
+            "December 25 (once Santa is back)": "25. Dezember (sobald Santa zurück ist)",
+            "December 26": "26. Dezember",
+            "December 27": "27. Dezember",
+            "New Year greeting up to and including": "Neujahrsgruß bis einschließlich",
+            "January 1": "1. Januar",
+            "January 2": "2. Januar",
+            "January 6": "6. Januar",
+            "Fireworks": "Feuerwerk",
+            "%s begins in": "%s beginnt in",
+            "%s begins first in": "%s beginnt zuerst in",
+            "%s has begun in": "%s hat begonnen in",
+            "on %s at %s": "am %s um %s",
+            "Next: %s at %s": "Als Nächstes: %s um %s",
+            "It is New Year everywhere": "Überall ist Neujahr",
+            "At our home in": "Bei uns in",
+            "at midnight": "um Mitternacht",
+            "At our home it is": "Bei uns ist",
+            "Happy New Year": "Frohes neues Jahr"
         }
     }
 }

@@ -13,6 +13,7 @@ Live-Kachel für die Kachel-Visualisierung: Sie zeigt an Heiligabend, wo der Wei
 - Ankunftszeit laut Route, bei Dunkelheit oder zu eurer Wunschzeit
 - Außerhalb des Flugs ein Countdown bis zum Start
 - Auf Wunsch rieselnder Schnee
+- Auf Wunsch nach Weihnachten ein Neujahrszähler in drei Darstellungen
 
 ## Module
 

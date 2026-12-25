@@ -24,6 +24,7 @@ A tile that shows where Santa is right now and when he will arrive at your home.
 - Optionally shifts the whole route so that he arrives at nightfall or at a fixed time
 - Includes its own route with 400 places and works without an internet connection
 - Optionally creates variables, for example for your own automations on Christmas Eve
+- Optionally turns into a New Year countdown after Christmas
 
 ## 2. Requirements
 
@@ -48,6 +49,11 @@ In Module Control, click "+" and add `https://github.com/Loerdy/symcon-santatrac
 | Arrival at home on Christmas Eve | 18:00 | Your preferred time. Only visible with "Own time". Times before 12:00 noon refer to the night before December 25. |
 | Let it snow on the tile | off | Snow falls over the tile. Not shown on devices with reduced motion enabled. |
 | Create variables | off | Creates three variables, see [Status variables](#6-status-variables). |
+| Show a New Year countdown after Christmas | off | The tile switches to the New Year countdown and back again by itself. The following settings are only visible when this is on. |
+| Design | New Year wave | See [New Year countdown](#new-year-countdown) |
+| Show from | December 26 | December 25, 26 or 27. On December 25, the tile only switches once Santa is back at the North Pole. |
+| New Year greeting up to and including | January 1 | January 1, 2 or 6. After that, the Santa Tracker returns. |
+| Fireworks | on | Small fireworks on the world map and large ones during the first hour of the year. Not shown on devices with reduced motion enabled. |
 
 | Arrival time | Meaning |
 | --- | --- |
@@ -69,6 +75,16 @@ The variables only exist while "Create variables" is switched on. They are updat
 
 The tile adapts to its size. In large views from about 900 × 500 pixels, the text floats over the map at the top right. It moves to another corner while it would cover the sleigh or your home. From Symcon 9.1, the maximized tile also shows the map. Older versions show Symcon's list view there.
 
+### New Year countdown
+
+| Design | Description |
+| --- | --- |
+| New Year wave (world map) | The lights come on place by place as the new year begins there, next to the countdown for your home. |
+| Skyline | Large countdown above a city at night. More and more windows light up towards midnight. |
+| Clock | Shows the current time. The golden ring fills up until the new year. |
+
+The tile counts in days and hours until 24 hours before midnight, then in seconds. It uses the clock and time zone of the Symcon server. The status variables still belong to the Santa Tracker.
+
 ## 8. PHP functions
 
 `void SANTA_Refresh(int $InstanceID)`
@@ -87,6 +103,7 @@ SANTA_Refresh(12345);
 | --- | --- |
 | "No home position available" | Set a position in the "Location" core instance or select your own position in the instance. |
 | It does not snow | Check whether reduced motion is enabled on the display device. |
+| There are no fireworks | Check that "Fireworks" is switched on and whether reduced motion is enabled on the display device. |
 | The maximized tile only shows a list | The map is only available there from Symcon 9.1. |
 
 ## 10. Data sources and license

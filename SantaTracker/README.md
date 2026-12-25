@@ -23,6 +23,7 @@ Zeigt in einer Kachel, wo der Weihnachtsmann gerade ist und wann er bei euch vor
 - Verschiebt auf Wunsch die gesamte Route, sodass er bei Dunkelheit oder zu einer festen Uhrzeit bei euch ist
 - Bringt eine eigene Route mit 400 Orten mit und kommt ohne Internet aus
 - Legt auf Wunsch Variablen an, z. B. für eigene Abläufe an Heiligabend
+- Wird auf Wunsch nach Weihnachten automatisch zum Neujahrszähler
 
 ## 2. Voraussetzungen
 
@@ -47,6 +48,11 @@ In Module Control über „+“ die Adresse `https://github.com/Loerdy/symcon-sa
 | Ankunft bei uns an Heiligabend | 18:00 Uhr | Wunschzeit. Nur sichtbar bei „Eigene Uhrzeit“. Zeiten vor 12 Uhr gelten für die Nacht zum 25. Dezember. |
 | Schnee auf der Kachel rieseln lassen | aus | Schneefall über der Kachel. Entfällt auf Geräten, auf denen Animationen reduziert sind. |
 | Variablen anlegen | aus | Legt drei Variablen an, siehe [Statusvariablen](#6-statusvariablen). |
+| Nach Weihnachten Neujahrszähler anzeigen | aus | Die Kachel wechselt selbst zum Neujahrszähler und danach zurück. Die folgenden Einstellungen sind nur dann sichtbar. |
+| Darstellung | Neujahrswelle | Siehe [Neujahrszähler](#neujahrszähler) |
+| Anzeigen ab | 26. Dezember | 25., 26. oder 27. Dezember. Am 25. Dezember wechselt die Kachel erst, wenn Santa wieder am Nordpol ist. |
+| Neujahrsgruß bis einschließlich | 1. Januar | 1., 2. oder 6. Januar. Danach erscheint wieder der Santa Tracker. |
+| Feuerwerk | an | Kleine Feuerwerke auf der Weltkarte und ein großes in der ersten Stunde des Jahres. Entfällt auf Geräten, auf denen Animationen reduziert sind. |
 
 | Ankunftszeit | Bedeutung |
 | --- | --- |
@@ -68,6 +74,16 @@ Die Variablen entstehen nur, wenn „Variablen anlegen“ eingeschaltet ist. Sie
 
 Die Kachel passt sich der Größe an. In großen Ansichten ab etwa 900 × 500 Pixeln schwebt der Text oben rechts über der Karte. Er weicht in eine andere Ecke aus, solange er dort Schlitten oder Zuhause verdecken würde. Ab Symcon 9.1 zeigt auch die maximierte Kachel die Karte. Ältere Versionen zeigen dort die Listenansicht von Symcon.
 
+### Neujahrszähler
+
+| Darstellung | Beschreibung |
+| --- | --- |
+| Neujahrswelle (Weltkarte) | Die Lichter gehen Ort für Ort an, sobald dort das neue Jahr beginnt. Dazu läuft der Countdown für euer Zuhause. |
+| Skyline | Großer Countdown über einer Stadt bei Nacht. Bis Mitternacht leuchten immer mehr Fenster. |
+| Uhr | Zeigt die aktuelle Uhrzeit. Der goldene Ring füllt sich bis zum Jahreswechsel. |
+
+Bis 24 Stunden vor Mitternacht zählt die Kachel in Tagen und Stunden, danach in Sekunden. Maßgeblich sind Uhr und Zeitzone des Symcon-Servers. Die Statusvariablen gehören weiterhin zum Santa Tracker.
+
 ## 8. PHP-Befehle
 
 `void SANTA_Refresh(int $InstanzID)`
@@ -86,4 +102,5 @@ SANTA_Refresh(12345);
 | --- | --- |
 | „Keine Position für Zuhause vorhanden“ | In der Kern-Instanz „Location“ einen Standort eintragen oder in der Instanz eine eigene Position wählen. |
 | Es schneit nicht | Prüfen, ob am Anzeigegerät Animationen reduziert sind. |
+| Das Feuerwerk fehlt | Prüfen, ob „Feuerwerk“ eingeschaltet ist und ob am Anzeigegerät Animationen reduziert sind. |
 | Die maximierte Kachel zeigt nur eine Liste | Die Karte erscheint dort erst ab Symcon 9.1. |
