@@ -309,32 +309,51 @@
         data = typeof message === 'string' ? JSON.parse(message) : message;
         // Die Uhr des Servers zählt, nicht die des Wandpanels
         clockOffset = data.now - Date.now() / 1000;
-        previewStart = data.preview ? performance.now() : null;
+        previewStart = null;
         preparePlaces();
+        if (data.preview) startPreview();
         tick();
     }
 
-    // Vorschau in Sekunden: Silvester ab 10:30 Uhr im Zeitraffer, dann die letzten Sekunden und das Feuerwerk in Echtzeit
-    const PREVIEW = { from: 13.5 * 3600, lapse: 20, final: 15, after: 25 };
+    // Abschnitte der Vorschau: Dauer in Sekunden, simulierte Zeit von/bis und ob es Zeitraffer ist
+    let previewParts = [];
 
-    function previewElapsed() {
-        return previewStart === null ? null : (performance.now() - previewStart) / 1000;
+    function startPreview() {
+        const { at, style, mapVisit } = data.newYear, from = at - 13.5 * 3600, final = at - 15;
+        const lapse = (seconds, start, end) => ({ seconds, start, end, lapse: true });
+        const live = (start, end) => ({ seconds: end - start, start, end, lapse: false });
+        // Beispiel für den Wechsel zur Weltkarte: der Jahreswechsel, der acht Stunden vor unserem am nächsten liegt
+        const example = !mapVisit || style === 0 ? null : places.map(place => place.at)
+            .filter(time => time > from + 60 && time < at - 3 * 60)
+            .sort((a, b) => Math.abs(a - at + 8 * 3600) - Math.abs(b - at + 8 * 3600))[0];
+        previewParts = example
+            ? [lapse(8, from, example - 3), live(example - 3, example + 9), lapse(12, example + 9, final)]
+            : [lapse(20, from, final)];
+        previewParts.push(live(final, at + 25));
+        previewStart = performance.now();
+    }
+
+    // Aktueller Abschnitt und simulierte Zeit; null, wenn keine Vorschau (mehr) läuft
+    function previewPosition() {
+        if (previewStart === null) return null;
+        let elapsed = (performance.now() - previewStart) / 1000;
+        for (const part of previewParts) {
+            if (elapsed < part.seconds) return { lapse: part.lapse, time: part.start + (part.end - part.start) * elapsed / part.seconds };
+            elapsed -= part.seconds;
+        }
+        return null;
     }
 
     function isLapse() {
-        const elapsed = previewElapsed();
-        return elapsed !== null && elapsed < PREVIEW.lapse;
+        const position = previewPosition();
+        return position !== null && position.lapse;
     }
 
     function currentTime() {
-        const elapsed = previewElapsed();
-        if (elapsed === null || elapsed >= PREVIEW.lapse + PREVIEW.final + PREVIEW.after) {
-            if (elapsed !== null) endPreview();
-            return Date.now() / 1000 + clockOffset;
-        }
-        const start = data.newYear.at - PREVIEW.final;
-        if (elapsed >= PREVIEW.lapse) return start + elapsed - PREVIEW.lapse;
-        return start - (PREVIEW.from - PREVIEW.final) * (1 - elapsed / PREVIEW.lapse);
+        const position = previewPosition();
+        if (position) return position.time;
+        if (previewStart !== null) endPreview();
+        return Date.now() / 1000 + clockOffset;
     }
 
     function endPreview() {
@@ -576,9 +595,15 @@
         return places.filter(place => place.at === at).sort((a, b) => b.known - a.known);
     }
 
-    function renderNewYear(now) {
-        const { year, at, style } = data.newYear, left = at - now, final = left > 0 && left <= 60, party = left <= 0 && left > -3600;
-        const name = STYLES[style] || STYLES[0], isMap = name === 'wave';
+    // Skyline und Uhr wechseln auf Wunsch kurz zur Karte, wenn irgendwo das Jahr beginnt. Unser eigener Jahreswechsel zählt nicht dazu.
+    function isMapVisit(now) {
+        const { style, mapVisit, at } = data.newYear;
+        return mapVisit && style !== 0 && !isLapse() && places.some(place => place.at !== at && now >= place.at && now < place.at + 60);
+    }
+
+    function renderNewYear(now, name, visit) {
+        const { year, at } = data.newYear, left = at - now, final = left > 0 && left <= 60, party = left <= 0 && left > -3600;
+        const isMap = name === 'wave';
         sparkPoints = [];
         sparkSky = party;
         el('sleigh').hidden = true;
@@ -590,11 +615,11 @@
             const following = next && sameTime(next.at)[0];
             writeWave(current[0], following, left);
             const home = data.home, start = home ? { lat: home.latitude, lng: home.longitude } : { lat: 20, lng: 10 };
-            // Um Mitternacht, danach und im Zeitraffer bleibt die Karte beim Zuhause
-            const focus = current.length && next && left > 60 && !isLapse() ? current[0] : start;
+            // Um Mitternacht, danach und im Zeitraffer bleibt die Karte beim Zuhause, beim kurzen Wechsel zeigt sie immer den Ort
+            const focus = visit || current.length && next && left > 60 && !isLapse() ? current[0] : start;
             drawMap(focus, {
                 points: places.map(place => ({ lat: place.lat, lng: place.lng, done: place.at <= now })),
-                current: next ? current.slice(0, 12) : []
+                current: next || visit ? current.slice(0, 12) : []
             });
         } else {
             el('house').hidden = true;
@@ -862,9 +887,10 @@
         text('preview', tr('Preview'));
         const active = Boolean(newYear) && now >= newYear.from && now < newYear.to;
         document.documentElement.classList.toggle('newyear', active);
-        STYLES.forEach((name, index) => root.classList.toggle(name, active && newYear.style === index));
+        const visit = active && isMapVisit(now), style = active ? visit ? 'wave' : STYLES[newYear.style] || STYLES[0] : '';
+        STYLES.forEach(name => root.classList.toggle(name, name === style));
         if (active) {
-            renderNewYear(now);
+            renderNewYear(now, style, visit);
         } else {
             const santa = locate(now);
             sparkPoints = [];

@@ -113,6 +113,11 @@
             "type": "CheckBox",
             "name": "NewYearFireworks",
             "caption": "Fireworks"
+        },
+        {
+            "type": "CheckBox",
+            "name": "NewYearMapVisit",
+            "caption": "Skyline and clock: switch to the world map for one minute when the new year begins somewhere"
         }
     ],
     "actions": [
@@ -123,7 +128,7 @@
         },
         {
             "type": "Label",
-            "caption": "The preview runs for one minute in every open tile, using the saved settings."
+            "caption": "The preview runs for about one minute in every open tile, using the saved settings."
         }
     ],
     "status": [

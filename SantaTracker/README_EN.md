@@ -54,6 +54,7 @@ In Module Control, click "+" and add `https://github.com/Loerdy/symcon-santatrac
 | Show from | December 26 | December 25, 26 or 27. On December 25, the tile only switches once Santa is back at the North Pole. |
 | New Year greeting up to and including | January 1 | January 1, 2 or 6. After that, the Santa Tracker returns. |
 | Fireworks | on | Small fireworks on the world map and large ones during the first hour of the year. Not shown on devices with reduced motion enabled. |
+| Skyline and clock: switch to the world map for one minute when the new year begins somewhere | off | Shows the place on the world map, then returns. At the turn of the year in your own time zone, the selected design stays. Has no effect with the New Year wave. |
 
 | Arrival time | Meaning |
 | --- | --- |
@@ -85,7 +86,7 @@ The tile adapts to its size. In large views from about 900 × 500 pixels, the te
 
 The tile counts in days and hours until 24 hours before midnight, then in seconds. It uses the clock and time zone of the Symcon server. The status variables still belong to the Santa Tracker.
 
-Use "Preview the turn of the year" in the instance configuration to see New Year's Eve in advance. The preview runs for one minute in every open tile: 20 seconds of time lapse from the morning of New Year's Eve, 15 seconds of countdown and 25 seconds of New Year. The tile then switches back by itself. It uses the saved settings, and the New Year countdown does not have to be switched on.
+Use "Preview the turn of the year" in the instance configuration to see New Year's Eve in advance. The preview runs for one minute in every open tile: 20 seconds of time lapse from the morning of New Year's Eve, 15 seconds of countdown and 25 seconds of New Year. The tile then switches back by itself. If switching to the world map is enabled, the preview also shows an example of it and takes a good 10 seconds longer. It uses the saved settings, and the New Year countdown does not have to be switched on.
 
 ## 8. PHP functions
 

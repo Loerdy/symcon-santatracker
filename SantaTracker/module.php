@@ -12,7 +12,7 @@ class SantaTracker extends IPSModuleStrict
     private const REFRESH_INTERVAL = 6 * 60 * 60 * 1000;
 
     // Felder im Formular, die nur mit dem Neujahrszähler sichtbar sind
-    private const NEW_YEAR_FIELDS = ['NewYearStyle', 'NewYearStart', 'NewYearEnd', 'NewYearFireworks'];
+    private const NEW_YEAR_FIELDS = ['NewYearStyle', 'NewYearStart', 'NewYearEnd', 'NewYearFireworks', 'NewYearMapVisit'];
 
     // Positionen in einem Eintrag der Route
     private const ARRIVAL = 0;
@@ -38,6 +38,7 @@ class SantaTracker extends IPSModuleStrict
         $this->RegisterPropertyInteger('NewYearStart', 26);
         $this->RegisterPropertyInteger('NewYearEnd', 1);
         $this->RegisterPropertyBoolean('NewYearFireworks', true);
+        $this->RegisterPropertyBoolean('NewYearMapVisit', false);
 
         $this->RegisterTimer('Refresh', 0, 'SANTA_Refresh($_IPS[\'TARGET\']);');
         $this->RegisterTimer('Variables', 0, 'SANTA_UpdateVariables($_IPS[\'TARGET\']);');
@@ -255,6 +256,7 @@ class SantaTracker extends IPSModuleStrict
             'to'         => mktime(0, 0, 0, 1, $this->ReadPropertyInteger('NewYearEnd') + 1, $year),
             'style'      => $this->ReadPropertyInteger('NewYearStyle'),
             'fireworks'  => $this->ReadPropertyBoolean('NewYearFireworks'),
+            'mapVisit'   => $this->ReadPropertyBoolean('NewYearMapVisit'),
             'times'      => $times,
             'highlights' => $data['highlights'],
             // Orte, die nicht auf der Route liegen: Breite, Länge, Ort, Land, Zeitpunkt
